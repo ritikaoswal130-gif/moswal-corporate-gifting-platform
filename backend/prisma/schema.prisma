@@ -1,0 +1,224 @@
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Role {
+  id    Int    @id @default(autoincrement())
+  name  String @unique // ADMIN, STAFF, CUSTOMER
+  users User[]
+}
+
+model User {
+  id            String   @id @default(uuid())
+  name          String
+  email         String   @unique
+  password_hash String?
+  company_name  String?
+  phone         String?
+  status        String   @default("ACTIVE") // ACTIVE, INACTIVE
+  role_id       Int
+  role          Role     @relation(fields: [role_id], references: [id])
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+
+  favorites Favorite[]
+  rfq_carts RFQCart[]
+  rfqs      RFQ[]
+  auditLogs AuditLog[]
+}
+
+model Category {
+  id          String    @id @default(uuid())
+  name        String    @unique
+  slug        String    @unique
+  description String?
+  products    Product[]
+  created_at  DateTime  @default(now())
+  updated_at  DateTime  @updatedAt
+}
+
+model Product {
+  id                    String   @id @default(uuid())
+  name                  String
+  slug                  String   @unique
+  description           String?
+  short_description     String?
+  category_id           String
+  category              Category @relation(fields: [category_id], references: [id])
+  moq                   Int      @default(50)
+  featured              Boolean  @default(false)
+  active                Boolean  @default(true)
+  customization_options Json?    // Array of strings e.g. ["Screen Printing", "Embroidery"]
+  created_at            DateTime @default(now())
+  updated_at            DateTime @updatedAt
+
+  images           ProductImage[]
+  tags             ProductTag[]
+  occasions        ProductOccasion[]
+  favorites        Favorite[]
+  rfq_cart_items   RFQCartItem[]
+  rfq_items        RFQItem[]
+}
+
+model ProductImage {
+  id         String  @id @default(uuid())
+  product_id String
+  product    Product @relation(fields: [product_id], references: [id], onDelete: Cascade)
+  url        String
+  alt_text   String?
+  display_order Int  @default(0)
+  is_primary Boolean @default(false)
+}
+
+model Tag {
+  id       String       @id @default(uuid())
+  name     String       @unique
+  products ProductTag[]
+}
+
+model ProductTag {
+  product_id String
+  tag_id     String
+  product    Product @relation(fields: [product_id], references: [id], onDelete: Cascade)
+  tag        Tag     @relation(fields: [tag_id], references: [id], onDelete: Cascade)
+
+  @@id([product_id, tag_id])
+}
+
+model Occasion {
+  id       String            @id @default(uuid())
+  name     String            @unique
+  products ProductOccasion[]
+}
+
+model ProductOccasion {
+  product_id  String
+  occasion_id String
+  product     Product  @relation(fields: [product_id], references: [id], onDelete: Cascade)
+  occasion    Occasion @relation(fields: [occasion_id], references: [id], onDelete: Cascade)
+
+  @@id([product_id, occasion_id])
+}
+
+model Favorite {
+  user_id    String
+  product_id String
+  user       User    @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  product    Product @relation(fields: [product_id], references: [id], onDelete: Cascade)
+  created_at DateTime @default(now())
+
+  @@id([user_id, product_id])
+}
+
+model RFQCart {
+  id         String        @id @default(uuid())
+  user_id    String
+  user       User          @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  items      RFQCartItem[]
+  created_at DateTime      @default(now())
+  updated_at DateTime      @updatedAt
+}
+
+model RFQCartItem {
+  id         String   @id @default(uuid())
+  cart_id    String
+  cart       RFQCart  @relation(fields: [cart_id], references: [id], onDelete: Cascade)
+  product_id String
+  product    Product  @relation(fields: [product_id], references: [id], onDelete: Cascade)
+  quantity   Int
+  notes      String?
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+}
+
+model RFQ {
+  id            String             @id @default(uuid())
+  rfq_number    String             @unique // Readable ID like RFQ-2026-0001
+  user_id       String?            // Nullable for guest visitors
+  user          User?              @relation(fields: [user_id], references: [id])
+  guest_email   String?
+  guest_name    String?
+  guest_phone   String?
+  guest_company String?
+  status        String             @default("DRAFT") // DRAFT, SUBMITTED, UNDER_REVIEW, CONTACTED, QUOTATION_SENT, WON, LOST
+  items         RFQItem[]
+  history       RFQStatusHistory[]
+  created_at    DateTime           @default(now())
+  updated_at    DateTime           @updatedAt
+}
+
+model RFQItem {
+  id         String   @id @default(uuid())
+  rfq_id     String
+  rfq        RFQ      @relation(fields: [rfq_id], references: [id], onDelete: Cascade)
+  product_id String
+  product    Product  @relation(fields: [product_id], references: [id])
+  quantity   Int
+  notes      String?
+}
+
+model RFQStatusHistory {
+  id         String   @id @default(uuid())
+  rfq_id     String
+  rfq        RFQ      @relation(fields: [rfq_id], references: [id], onDelete: Cascade)
+  status     String
+  notes      String?
+  changed_by String? // User ID of staff/admin who changed it
+  created_at DateTime @default(now())
+}
+
+model Testimonial {
+  id           String   @id @default(uuid())
+  client_name  String
+  company_name String
+  review       String
+  image_url    String?
+  display_order Int     @default(0)
+  active       Boolean  @default(true)
+  created_at   DateTime @default(now())
+}
+
+model ClientLogo {
+  id            String   @id @default(uuid())
+  company_name  String
+  logo_url      String
+  display_order Int      @default(0)
+  active        Boolean  @default(true)
+  created_at    DateTime @default(now())
+}
+
+model ContactSubmission {
+  id               String   @id @default(uuid())
+  name             String
+  company_name     String?
+  email            String
+  phone            String
+  message          String
+  preferred_contact String // Email or Phone
+  created_at       DateTime @default(now())
+}
+
+model HomepageContent {
+  id               String   @id @default("1")
+  hero_headline    String
+  hero_subheading  String
+  primary_cta_text String
+  secondary_cta_text String
+  hero_image_url   String?
+  updated_at       DateTime @updatedAt
+}
+
+model AuditLog {
+  id          String   @id @default(uuid())
+  user_id     String?
+  user        User?    @relation(fields: [user_id], references: [id])
+  action      String   // e.g., "CREATE_PRODUCT", "UPDATE_RFQ_STATUS"
+  entity      String   // e.g., "PRODUCT", "RFQ"
+  entity_id   String
+  details     Json?
+  created_at  DateTime @default(now())
+}
