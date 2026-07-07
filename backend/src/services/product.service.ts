@@ -1,6 +1,6 @@
 import { PrismaClient, Prisma } from '@prisma/client';
 
-const prisma = new PrismaClient();
+import prisma from "../config/prisma";
 
 export class ProductService {
   /**

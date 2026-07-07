@@ -1,0 +1,11 @@
+import app from "./app";
+import { env } from "./config/env";
+
+const PORT = Number(env.PORT);
+
+app.listen(PORT, () => {
+  console.log("--------------------------------");
+  console.log("M OSWAL Backend Started");
+  console.log(`Server running on http://localhost:${PORT}`);
+  console.log("--------------------------------");
+});

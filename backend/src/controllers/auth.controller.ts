@@ -4,7 +4,7 @@ import { PrismaClient } from '@prisma/client';
 import { generateToken } from '../utils/jwt';
 import { loginSchema, registerSchema } from '../schemas/auth.schema';
 
-const prisma = new PrismaClient();
+import prisma from "../config/prisma";
 
 export const login = async (req: Request, res: Response): Promise<void> => {
   try {

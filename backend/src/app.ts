@@ -3,12 +3,13 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import authRoutes from './routes/auth.routes';
 
-dotenv.config();
+import { env } from "./config/env";
+
 
 const app = express();
 
 app.use(cors({
-  origin: process.env.CORS_ORIGIN || '*'
+  origin: env.CORS_ORIGIN || '*'
 }));
 app.use(express.json());
 
