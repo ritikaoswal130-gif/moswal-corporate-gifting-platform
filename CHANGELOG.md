@@ -35,6 +35,16 @@ Tracks every change made while preparing the M Oswal platform for launch.
 - Fixed zod v4 error details (`error.issues`) in auth and product controllers.
 - All of the above smoke-tested against the live DB (17 checks pass, test data removed).
 
+## 2026-12-10 — Business details, logo, email, SEO basics
+
+- **Business details** in `frontend/lib/business.ts` (single source). Clickable `tel:`, `mailto:`, Google Maps and WhatsApp links in footer and new `/contact` page with enquiry form.
+- **Logo:** full logo in navbar and footer, MOM mark as site icon (`app/icon.png`); old default favicon removed.
+- **Email:** `mail.service.ts` (SMTP via nodemailer). New quote requests email the owner and send the customer an acknowledgement; contact form saves to DB and emails the owner. Mail failures never fail the customer's request. Needs `SMTP_*`, `MAIL_FROM`, `NOTIFY_EMAIL` in `backend/.env` (see `.env.example`).
+- **Contact API:** `POST /api/v1/contact` (validated, rate-limited, stored in `ContactSubmission`).
+- **Cloudinary bulk upload:** `scripts/upload-images-to-cloudinary.ts` (dry run by default, `--apply` to upload, resumable, writes `reports/cloudinary-map.json`).
+- **SEO foundation:** `metadataBase`, title template, Open Graph, LocalBusiness JSON-LD, `robots.txt` (search and AI crawlers allowed), `sitemap.xml` (all categories and products), `llms.txt`.
+- **Fix:** global `a { color: inherit }` was unlayered and overrode every Tailwind link colour; moved into `@layer base`. Removed duplicated site name from page titles.
+
 ### Still open (next)
 - Prisma migrations + seed (roles, first admin), admin area
 - Guest RFQ + email notification

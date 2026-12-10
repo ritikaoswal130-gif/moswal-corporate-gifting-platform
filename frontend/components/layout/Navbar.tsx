@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
 import Container from "../ui/Container";
@@ -14,6 +15,7 @@ const navItems = [
   { label: "Products", href: "/products" },
   { label: "Customization", href: "/customization" },
   { label: "About", href: "/about" },
+  { label: "Contact", href: "/contact" },
 ];
 
 export default function Navbar() {
@@ -29,15 +31,15 @@ export default function Navbar() {
         <Container>
           <div className="flex h-20 items-center justify-between">
             {/* Logo */}
-            <Link href="/" className="shrink-0">
-              <div>
-                <h1 className="text-xl font-bold tracking-tight text-slate-900">
-                  M. OSWAL MARKETING
-                </h1>
-                <p className="text-[11px] font-medium uppercase tracking-[0.15em] text-slate-400">
-                  Since 1989
-                </p>
-              </div>
+            <Link href="/" className="shrink-0" aria-label="M. Oswal Marketing - home">
+              <Image
+                src="/brand/logo.png"
+                alt="M. Oswal Marketing"
+                width={577}
+                height={190}
+                priority
+                className="h-12 lg:h-14 w-auto"
+              />
             </Link>
 
             {/* Center: PillNav */}

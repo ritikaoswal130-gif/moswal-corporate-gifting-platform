@@ -8,6 +8,7 @@ import rfqRoutes from "./routes/rfq.routes.js";
 import productRoutes from "./routes/product.routes.js";
 import reviewRoutes from "./routes/review.routes.js";
 import meRoutes from "./routes/me.routes.js";
+import contactRoutes from "./routes/contact.routes.js";
 
 import { env } from "./config/env.js";
 
@@ -49,6 +50,7 @@ app.use("/api/v1/rfq", rfqRoutes);
 app.use("/api/v1/products", productRoutes);
 app.use("/api/v1/reviews", reviewRoutes);
 app.use("/api/v1/me", meRoutes);
+app.use("/api/v1/contact", authLimiter, contactRoutes);
 
 app.get("/health", (_req, res) => {
   res.status(200).json({

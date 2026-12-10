@@ -1,6 +1,8 @@
 import Container from "../ui/Container";
 import Link from "next/link";
+import Image from "next/image";
 import { getCategories, getCategorySlug } from "@/lib/catalog";
+import { business, mapsUrl } from "@/lib/business";
 
 // SVG Icons as components (no extra dependencies)
 const InstagramIcon = () => (
@@ -45,12 +47,21 @@ export default function Footer() {
             
             {/* Brand column */}
             <div className="lg:col-span-1">
-              <h3 className="font-bold text-lg text-slate-900 tracking-tight">
-                M. OSWAL MARKETING
-              </h3>
+              <Image src="/brand/logo.png" alt="M. Oswal Marketing" width={577} height={190} className="h-14 w-auto" />
               <p className="mt-3 text-slate-500 text-sm leading-relaxed max-w-xs">
                 Premium corporate gifting solutions since 1989. Bulk orders, custom branding, and pan-India delivery.
               </p>
+
+              {/* Contact details */}
+              <address className="mt-5 not-italic space-y-1.5 text-sm text-slate-600">
+                {business.phones.map((p) => (
+                  <a key={p.tel} href={`tel:${p.tel}`} className="block hover:text-blue-600 transition-colors">{p.display}</a>
+                ))}
+                <a href={`mailto:${business.email}`} className="block hover:text-blue-600 transition-colors">{business.email}</a>
+                <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className="block hover:text-blue-600 transition-colors leading-relaxed">
+                  {business.address.street}, {business.address.locality} - {business.address.postalCode}, {business.address.region}
+                </a>
+              </address>
 
               {/* Social icons */}
               <div className="flex items-center gap-3 mt-5">
@@ -146,6 +157,11 @@ export default function Footer() {
                   </Link>
                 </li>
                 <li>
+                  <Link href="/contact" className="text-sm text-slate-500 hover:text-blue-600 transition-colors duration-200">
+                    Contact Us
+                  </Link>
+                </li>
+                <li>
                   <Link href="/request-quote" className="text-sm text-slate-500 hover:text-blue-600 transition-colors duration-200">
                     Request Quote
                   </Link>
@@ -179,7 +195,7 @@ export default function Footer() {
               © {new Date().getFullYear()} M. Oswal Marketing. All Rights Reserved.
             </p>
             <p className="text-sm text-slate-400">
-              Pune, Maharashtra • Pan India Delivery
+              Shivajinagar, Pune, Maharashtra • Pan India Delivery
             </p>
           </div>
         </div>

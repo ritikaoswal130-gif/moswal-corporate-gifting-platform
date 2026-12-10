@@ -2,7 +2,7 @@ import Container from "@/components/ui/Container";
 import Breadcrumb from "@/components/ui/Breadcrumb";
 
 export const metadata = {
-  title: "Terms of Service | M. Oswal Marketing",
+  title: "Terms of Service",
   description: "Terms of service for M. Oswal Marketing corporate gifting platform.",
 };
 

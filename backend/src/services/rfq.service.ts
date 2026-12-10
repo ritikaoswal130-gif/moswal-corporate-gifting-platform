@@ -1,4 +1,5 @@
 import prisma from "../config/prisma.js";
+import { notifyNewRFQ } from "./mail.service.js";
 
 interface ProductInput {
   product: string;
@@ -34,7 +35,7 @@ export async function createRFQ(data: CreateRFQInput) {
     nextNumber
   ).padStart(4, "0")}`;
 
-  return prisma.rFQ.create({
+  const rfq = await prisma.rFQ.create({
     data: {
       user_id: data.userId,
         
@@ -60,6 +61,9 @@ export async function createRFQ(data: CreateRFQInput) {
       items: true,
     },
   });
+
+  void notifyNewRFQ(rfq); // email the owner; never blocks or fails the request
+  return rfq;
 }
 
 export async function getAllRFQs(userId: string) {
