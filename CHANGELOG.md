@@ -17,6 +17,14 @@ Tracks every change made while preparing the M Oswal platform for launch.
 - bcrypt cost raised from 10 to 12.
 - Added `backend/.env.example`.
 
+## 2026-12-10 — Database setup
+
+- Baseline migration `0_init` (matches the live Neon schema, marked applied) and `1_pricing_reviews_views` (applied).
+- New: `Product.price_min/price_max/avg_rating/review_count`, `Review` (1-5 stars, PENDING/APPROVED/REJECTED moderation, one per user per product), `ProductView` (recently viewed), indexes on category/price/rating.
+- `prisma/seed.ts`: idempotent roles (ADMIN, STAFF, CUSTOMER) and first admin from `ADMIN_EMAIL` / `ADMIN_PASSWORD` (never hardcoded; promotes an existing account without touching its password).
+- Scripts: `npm run build`, `prisma:deploy`, `db:seed`; `postinstall` runs `prisma generate` (needed on Railway).
+- Existing data kept (3 test users, 4 test RFQs).
+
 ### Still open (next)
 - Prisma migrations + seed (roles, first admin), admin area
 - Guest RFQ + email notification

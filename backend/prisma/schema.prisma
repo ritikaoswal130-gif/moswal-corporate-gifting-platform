@@ -1,6 +1,5 @@
 datasource db {
   provider = "postgresql"
-
 }
 
 generator client {
@@ -27,6 +26,8 @@ model User {
   updated_at    DateTime @updatedAt
 
   favorites Favorite[]
+  reviews   Review[]
+  views     ProductView[]
   rfq_carts RFQCart[]
   rfqs      RFQ[]
   auditLogs AuditLog[]
@@ -43,58 +44,67 @@ model Category {
 }
 
 model Brand {
-  id         String    @id @default(uuid())
-  name       String    @unique
-  logo_url   String?
+  id       String  @id @default(uuid())
+  name     String  @unique
+  logo_url String?
 
-  products   Product[]
+  products Product[]
 
-  created_at DateTime  @default(now())
-  updated_at DateTime  @updatedAt
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
 }
 
 model Product {
-  id                    String   @id @default(uuid())
-  name                  String
-  slug                  String   @unique
-  description           String?
-  short_description     String?
-  category_id           String
-  category              Category @relation(fields: [category_id], references: [id])
-  brand_id String?
-brand    Brand? @relation(fields: [brand_id], references: [id])
+  id                String   @id @default(uuid())
+  name              String
+  slug              String   @unique
+  description       String?
+  short_description String?
+  category_id       String
+  category          Category @relation(fields: [category_id], references: [id])
+  brand_id          String?
+  brand             Brand?   @relation(fields: [brand_id], references: [id])
 
-material String?
-color String?
-capacity String?
-dimensions String?
+  material   String?
+  color      String?
+  capacity   String?
+  dimensions String?
 
-best_seller Boolean @default(false)
-new_arrival Boolean @default(false)
-eco_friendly Boolean @default(false)
+  best_seller           Boolean  @default(false)
+  new_arrival           Boolean  @default(false)
+  eco_friendly          Boolean  @default(false)
   moq                   Int      @default(50)
+  price_min             Decimal? @db.Decimal(10, 2) // indicative "from" price per unit, INR
+  price_max             Decimal? @db.Decimal(10, 2)
+  avg_rating            Float    @default(0)
+  review_count          Int      @default(0)
   featured              Boolean  @default(false)
   active                Boolean  @default(true)
-  customization_options Json?    // Array of strings e.g. ["Screen Printing", "Embroidery"]
+  customization_options Json? // Array of strings e.g. ["Screen Printing", "Embroidery"]
   created_at            DateTime @default(now())
   updated_at            DateTime @updatedAt
 
-  images           ProductImage[]
-  tags             ProductTag[]
-  occasions        ProductOccasion[]
-  favorites        Favorite[]
-  rfq_cart_items   RFQCartItem[]
+  images         ProductImage[]
+  tags           ProductTag[]
+  occasions      ProductOccasion[]
+  favorites      Favorite[]
+  rfq_cart_items RFQCartItem[]
+  reviews        Review[]
+  views          ProductView[]
 
+  @@index([category_id, active])
+  @@index([price_min])
+  @@index([avg_rating])
 }
 
 model ProductImage {
-  id         String  @id @default(uuid())
-  product_id String
-  product    Product @relation(fields: [product_id], references: [id], onDelete: Cascade)
-  url        String
-  alt_text   String?
-  display_order Int  @default(0)
-  is_primary Boolean @default(false)
+  id            String  @id @default(uuid())
+  product_id    String
+  product       Product @relation(fields: [product_id], references: [id], onDelete: Cascade)
+  url           String
+  alt_text      String?
+  display_order Int     @default(0)
+  is_primary    Boolean @default(false)
 }
 
 model Tag {
@@ -130,8 +140,8 @@ model ProductOccasion {
 model Favorite {
   user_id    String
   product_id String
-  user       User    @relation(fields: [user_id], references: [id], onDelete: Cascade)
-  product    Product @relation(fields: [product_id], references: [id], onDelete: Cascade)
+  user       User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  product    Product  @relation(fields: [product_id], references: [id], onDelete: Cascade)
   created_at DateTime @default(now())
 
   @@id([user_id, product_id])
@@ -161,7 +171,7 @@ model RFQCartItem {
 model RFQ {
   id            String             @id @default(uuid())
   rfq_number    String             @unique // Readable ID like RFQ-2026-0001
-  user_id       String?            // Nullable for guest visitors
+  user_id       String? // Nullable for guest visitors
   user          User?              @relation(fields: [user_id], references: [id])
   guest_email   String?
   guest_name    String?
@@ -175,16 +185,16 @@ model RFQ {
 }
 
 model RFQItem {
-  id           String   @id @default(uuid())
+  id String @id @default(uuid())
 
-  rfq_id       String
-  rfq          RFQ      @relation(fields: [rfq_id], references: [id], onDelete: Cascade)
+  rfq_id String
+  rfq    RFQ    @relation(fields: [rfq_id], references: [id], onDelete: Cascade)
 
   product_name String
 
-  quantity     Int
+  quantity Int
 
-  created_at   DateTime @default(now())
+  created_at DateTime @default(now())
 }
 
 model RFQStatusHistory {
@@ -197,15 +207,46 @@ model RFQStatusHistory {
   created_at DateTime @default(now())
 }
 
+model Review {
+  id          String    @id @default(uuid())
+  product_id  String
+  product     Product   @relation(fields: [product_id], references: [id], onDelete: Cascade)
+  user_id     String
+  user        User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  rating      Int // 1-5
+  title       String?
+  comment     String?
+  status      String    @default("PENDING") // PENDING, APPROVED, REJECTED
+  reviewed_by String? // admin user id
+  reviewed_at DateTime?
+  created_at  DateTime  @default(now())
+  updated_at  DateTime  @updatedAt
+
+  @@unique([product_id, user_id])
+  @@index([product_id, status])
+  @@index([status])
+}
+
+model ProductView {
+  user_id    String
+  product_id String
+  user       User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  product    Product  @relation(fields: [product_id], references: [id], onDelete: Cascade)
+  viewed_at  DateTime @default(now())
+
+  @@id([user_id, product_id])
+  @@index([user_id, viewed_at])
+}
+
 model Testimonial {
-  id           String   @id @default(uuid())
-  client_name  String
-  company_name String
-  review       String
-  image_url    String?
-  display_order Int     @default(0)
-  active       Boolean  @default(true)
-  created_at   DateTime @default(now())
+  id            String   @id @default(uuid())
+  client_name   String
+  company_name  String
+  review        String
+  image_url     String?
+  display_order Int      @default(0)
+  active        Boolean  @default(true)
+  created_at    DateTime @default(now())
 }
 
 model ClientLogo {
@@ -218,33 +259,33 @@ model ClientLogo {
 }
 
 model ContactSubmission {
-  id               String   @id @default(uuid())
-  name             String
-  company_name     String?
-  email            String
-  phone            String
-  message          String
+  id                String   @id @default(uuid())
+  name              String
+  company_name      String?
+  email             String
+  phone             String
+  message           String
   preferred_contact String // Email or Phone
-  created_at       DateTime @default(now())
+  created_at        DateTime @default(now())
 }
 
 model HomepageContent {
-  id               String   @id @default("1")
-  hero_headline    String
-  hero_subheading  String
-  primary_cta_text String
+  id                 String   @id @default("1")
+  hero_headline      String
+  hero_subheading    String
+  primary_cta_text   String
   secondary_cta_text String
-  hero_image_url   String?
-  updated_at       DateTime @updatedAt
+  hero_image_url     String?
+  updated_at         DateTime @updatedAt
 }
 
 model AuditLog {
-  id          String   @id @default(uuid())
-  user_id     String?
-  user        User?    @relation(fields: [user_id], references: [id])
-  action      String   // e.g., "CREATE_PRODUCT", "UPDATE_RFQ_STATUS"
-  entity      String   // e.g., "PRODUCT", "RFQ"
-  entity_id   String
-  details     Json?
-  created_at  DateTime @default(now())
+  id         String   @id @default(uuid())
+  user_id    String?
+  user       User?    @relation(fields: [user_id], references: [id])
+  action     String // e.g., "CREATE_PRODUCT", "UPDATE_RFQ_STATUS"
+  entity     String // e.g., "PRODUCT", "RFQ"
+  entity_id  String
+  details    Json?
+  created_at DateTime @default(now())
 }
