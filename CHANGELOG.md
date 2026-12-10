@@ -62,6 +62,13 @@ Tracks every change made while preparing the M Oswal platform for launch.
 - Upload errors now return 400; mail service no longer crashes the server when `RESEND_API_KEY` is not a valid key.
 - Smoke-tested against Neon and Cloudinary (26 checks pass, test data and test images removed).
 
+## 2026-12-10 — Catalogue imported into Neon (roadmap step 1)
+
+- All 589 images uploaded to Cloudinary (0 failures).
+- `scripts/import-catalog.ts` (dry run by default, `--apply` to write, re-runnable): imported **14 categories, 4 brands, 586 products, 586 images** (Cloudinary URLs). Prices are empty; fix names/categories in the admin.
+- Not imported: 365 catalogue rows flagged for review (duplicates, bad names or categories). 3 READY products with the same name were merged (two exact duplicates; one "Premium Corporate Gift" existed in both Travel and Awards & Trophies - add the second back in the admin if needed).
+- Verified through the public API (`/categories`, `/products`).
+
 ### Still open (next)
 - Prisma migrations + seed (roles, first admin), admin area
 - Guest RFQ + email notification
