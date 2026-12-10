@@ -3,7 +3,14 @@ import { Resend } from "resend";
 
 const { RESEND_API_KEY, MAIL_FROM, NOTIFY_EMAIL } = process.env;
 
-export const isMailConfigured = Boolean(RESEND_API_KEY && MAIL_FROM);
+// Real Resend keys look like re_xxxxxxxx. Anything else (placeholder text, stray characters)
+// would crash the constructor, so treat it as "not configured" instead of taking the server down.
+const keyLooksValid = /^re_[A-Za-z0-9_]{10,}$/.test(RESEND_API_KEY ?? "");
+if (RESEND_API_KEY && !keyLooksValid) {
+  console.warn("[mail] RESEND_API_KEY in .env is not a valid Resend key (expected re_...). Email is disabled.");
+}
+
+export const isMailConfigured = Boolean(keyLooksValid && MAIL_FROM);
 
 const resend = isMailConfigured ? new Resend(RESEND_API_KEY) : null;
 

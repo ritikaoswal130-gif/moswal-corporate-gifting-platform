@@ -1,14 +1,13 @@
 import { Request, Response } from 'express';
 import { ProductService } from '../services/product.service.js';
-import { createProductSchema, productQuerySchema, updateProductSchema } from '../schemas/product.schema.js';
+import { productQuerySchema } from '../schemas/product.schema.js';
 
 export const getProducts = async (req: Request, res: Response): Promise<void> => {
   try {
     const filters = productQuerySchema.parse(req.query);
     const result = await ProductService.getProducts(filters);
     
-    // Explicitly stripping any pricing data (BR-001 enforces no pricing, but our schema doesn't even have it)
-    // The Quote Cart uses product.id anyway.
+    // Prices are indicative "starting from" figures (price_min/price_max/price_unit); final pricing is by quotation.
     res.status(200).json({ message: 'Products retrieved', data: result });
   } catch (error: any) {
     if (error.name === 'ZodError') {
@@ -39,38 +38,6 @@ export const getProductBySlug = async (req: Request, res: Response): Promise<voi
     });
   } catch (error) {
     console.error('getProductBySlug Error:', error);
-    res.status(500).json({ error: 'Internal server error' });
-  }
-};
-
-export const createProduct = async (req: Request, res: Response): Promise<void> => {
-  try {
-    const data = createProductSchema.parse(req.body);
-    const adminId = req.user!.id; // Guaranteed by requireAuth middleware
-    
-    const product = await ProductService.createProduct(data, adminId);
-    
-    res.status(201).json({ message: 'Product created', data: product });
-  } catch (error: any) {
-    if (error.name === 'ZodError') {
-      res.status(400).json({ error: 'Validation failed', details: error.issues });
-    } else {
-      console.error('createProduct Error:', error);
-      res.status(500).json({ error: 'Internal server error' });
-    }
-  }
-};
-
-export const deleteProduct = async (req: Request, res: Response): Promise<void> => {
-  try {
-    const { id } = req.params;
-    const adminId = req.user!.id;
-
-    await ProductService.softDeleteProduct(String(id), adminId);
-    
-    res.status(200).json({ message: 'Product successfully archived' });
-  } catch (error) {
-    console.error('deleteProduct Error:', error);
     res.status(500).json({ error: 'Internal server error' });
   }
 };

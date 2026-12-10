@@ -30,5 +30,8 @@ export const productQuerySchema = z.object({
   occasions: z.string().optional(), // comma separated
   featured: z.string().optional(), // 'true' or 'false'
   minMoq: z.string().optional(),
-  sort: z.enum(['newest', 'popular', 'alphabetical', 'featured']).optional(),
+  minPrice: z.string().optional(), // INR, filters on the product's starting price
+  maxPrice: z.string().optional(),
+  minRating: z.string().optional(),
+  sort: z.enum(['newest', 'popular', 'alphabetical', 'featured', 'price_asc', 'price_desc', 'rating']).optional(),
 });

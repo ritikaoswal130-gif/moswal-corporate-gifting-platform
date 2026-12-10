@@ -50,6 +50,18 @@ Tracks every change made while preparing the M Oswal platform for launch.
 - **Email now uses Resend** (`RESEND_API_KEY`, `MAIL_FROM`, `NOTIFY_EMAIL`); SMTP/nodemailer removed. Customer acknowledgement emails are sent only once `MAIL_FROM` is on a verified domain (Resend's test sender can only mail the account owner).
 - **AI crawlers blocked** (list in `frontend/lib/ai-bots.ts`: OpenAI, Anthropic, Perplexity, Google-Extended, Meta, Amazon, ByteDance, Common Crawl and others): disallowed in `robots.txt` and enforced with a 403 in `frontend/proxy.ts`. Googlebot and Bingbot remain allowed. Removed `/llms.txt`.
 
+## 2026-12-10 — Admin product APIs (roadmap step 2)
+
+- **Migration `2_admin_catalogue_fields`** (applied): `Product.price_unit`, `specifications` (key/value list), `group_name`; `ProductImage.public_id` (Cloudinary id); `Category.image_url/sort_order/active`; index on (active, updated_at).
+- **`/api/v1/admin/*` (ADMIN only):**
+  - Products: list with IndiaMART-style tabs and counts (active, inactive, no price, no image), search, category and missing-field filters, sorting; get, create (auto unique slug), partial update, archive, restore, permanent delete (archived only, also removes Cloudinary images), bulk activate/deactivate/set category.
+  - Images: upload up to 10 (JPEG/PNG/WebP, 8 MB) to Cloudinary, reorder, set primary, edit alt text, delete (promotes next primary).
+  - Categories: list with product counts, create, update, delete (blocked while it has products).
+  - Every write is recorded in `AuditLog`.
+- **Public API:** `GET /products` gains `minPrice`, `maxPrice`, `minRating` and sorts `price_asc`, `price_desc`, `rating`; `GET /categories` lists active categories with counts. Old unprotected-schema product POST/DELETE routes removed (replaced by admin API).
+- Upload errors now return 400; mail service no longer crashes the server when `RESEND_API_KEY` is not a valid key.
+- Smoke-tested against Neon and Cloudinary (26 checks pass, test data and test images removed).
+
 ### Still open (next)
 - Prisma migrations + seed (roles, first admin), admin area
 - Guest RFQ + email notification

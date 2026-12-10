@@ -9,6 +9,8 @@ import productRoutes from "./routes/product.routes.js";
 import reviewRoutes from "./routes/review.routes.js";
 import meRoutes from "./routes/me.routes.js";
 import contactRoutes from "./routes/contact.routes.js";
+import adminRoutes from "./routes/admin.routes.js";
+import categoryRoutes from "./routes/category.routes.js";
 
 import { env } from "./config/env.js";
 
@@ -50,6 +52,8 @@ app.use("/api/v1/rfq", rfqRoutes);
 app.use("/api/v1/products", productRoutes);
 app.use("/api/v1/reviews", reviewRoutes);
 app.use("/api/v1/me", meRoutes);
+app.use("/api/v1/categories", categoryRoutes);
+app.use("/api/v1/admin", adminRoutes);
 app.use("/api/v1/contact", authLimiter, contactRoutes);
 
 app.get("/health", (_req, res) => {
@@ -61,6 +65,11 @@ app.get("/health", (_req, res) => {
 
 // Global error handler
 app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  // upload problems (file too big, wrong type, too many files) are the client's fault
+  if (err?.name === "MulterError" || /^Only JPEG/.test(err?.message ?? "")) {
+    res.status(400).json({ error: err.message });
+    return;
+  }
   console.error(err);
   res.status(err.status || 500).json({ error: "Internal server error" });
 });

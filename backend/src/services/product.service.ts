@@ -7,7 +7,7 @@ export class ProductService {
    * Retrieves products based on dynamic filters
    */
   static async getProducts(filters: any) {
-    const { page = 1, limit = 20, search, category, tags, occasions, featured, minMoq, sort } = filters;
+    const { page = 1, limit = 20, search, category, tags, occasions, featured, minMoq, sort, minPrice, maxPrice, minRating } = filters;
     const skip = (Number(page) - 1) * Number(limit);
     const take = Number(limit);
 
@@ -15,13 +15,25 @@ export class ProductService {
     const where: Prisma.ProductWhereInput = { active: true };
 
     if (search) {
-      where.name = { contains: search, mode: 'insensitive' };
+      where.OR = [
+        { name: { contains: search, mode: 'insensitive' } },
+        { short_description: { contains: search, mode: 'insensitive' } },
+      ];
     }
     if (category) {
       where.category = { slug: category };
     }
     if (featured === 'true') {
       where.featured = true;
+    }
+    if (minPrice || maxPrice) {
+      where.price_min = {
+        ...(minPrice ? { gte: Number(minPrice) } : {}),
+        ...(maxPrice ? { lte: Number(maxPrice) } : {}),
+      };
+    }
+    if (minRating) {
+      where.avg_rating = { gte: Number(minRating) };
     }
     if (minMoq) {
       where.moq = { gte: parseInt(minMoq) };
@@ -47,6 +59,10 @@ export class ProductService {
     let orderBy: Prisma.ProductOrderByWithRelationInput = { created_at: 'desc' };
     if (sort === 'alphabetical') orderBy = { name: 'asc' };
     if (sort === 'featured') orderBy = { featured: 'desc' };
+    // products without a price always sort last
+    if (sort === 'price_asc') orderBy = { price_min: { sort: 'asc', nulls: 'last' } };
+    if (sort === 'price_desc') orderBy = { price_min: { sort: 'desc', nulls: 'last' } };
+    if (sort === 'rating') orderBy = { avg_rating: 'desc' };
     // 'popular' would require sorting by RFQ item count, which is more complex. For now, fallback to newest.
 
     const [products, total] = await Promise.all([
@@ -74,7 +90,7 @@ export class ProductService {
       where: { slug, active: true },
       include: {
         category: { select: { name: true, slug: true } },
-        images: true,
+        images: { orderBy: { display_order: 'asc' } },
         tags: { include: { tag: true } },
         occasions: { include: { occasion: true } }
       }

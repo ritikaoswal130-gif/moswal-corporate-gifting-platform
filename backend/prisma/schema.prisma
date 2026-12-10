@@ -38,6 +38,9 @@ model Category {
   name        String    @unique
   slug        String    @unique
   description String?
+  image_url   String?
+  sort_order  Int       @default(0)
+  active      Boolean   @default(true)
   products    Product[]
   created_at  DateTime  @default(now())
   updated_at  DateTime  @updatedAt
@@ -76,6 +79,9 @@ model Product {
   moq                   Int      @default(50)
   price_min             Decimal? @db.Decimal(10, 2) // indicative "from" price per unit, INR
   price_max             Decimal? @db.Decimal(10, 2)
+  price_unit            String   @default("Piece") // per Piece / Set / Box
+  specifications        Json? // [{ "key": "Material", "value": "Steel" }]
+  group_name            String? // free-form grouping label
   avg_rating            Float    @default(0)
   review_count          Int      @default(0)
   featured              Boolean  @default(false)
@@ -93,6 +99,7 @@ model Product {
   views          ProductView[]
 
   @@index([category_id, active])
+  @@index([active, updated_at])
   @@index([price_min])
   @@index([avg_rating])
 }
@@ -102,6 +109,7 @@ model ProductImage {
   product_id    String
   product       Product @relation(fields: [product_id], references: [id], onDelete: Cascade)
   url           String
+  public_id     String? // Cloudinary id, used to delete the file
   alt_text      String?
   display_order Int     @default(0)
   is_primary    Boolean @default(false)
