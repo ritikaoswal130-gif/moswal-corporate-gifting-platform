@@ -45,6 +45,11 @@ Tracks every change made while preparing the M Oswal platform for launch.
 - **SEO foundation:** `metadataBase`, title template, Open Graph, LocalBusiness JSON-LD, `robots.txt` (search and AI crawlers allowed), `sitemap.xml` (all categories and products), `llms.txt`.
 - **Fix:** global `a { color: inherit }` was unlayered and overrode every Tailwind link colour; moved into `@layer base`. Removed duplicated site name from page titles.
 
+## 2026-12-10 — Resend email and AI-crawler blocking
+
+- **Email now uses Resend** (`RESEND_API_KEY`, `MAIL_FROM`, `NOTIFY_EMAIL`); SMTP/nodemailer removed. Customer acknowledgement emails are sent only once `MAIL_FROM` is on a verified domain (Resend's test sender can only mail the account owner).
+- **AI crawlers blocked** (list in `frontend/lib/ai-bots.ts`: OpenAI, Anthropic, Perplexity, Google-Extended, Meta, Amazon, ByteDance, Common Crawl and others): disallowed in `robots.txt` and enforced with a 403 in `frontend/proxy.ts`. Googlebot and Bingbot remain allowed. Removed `/llms.txt`.
+
 ### Still open (next)
 - Prisma migrations + seed (roles, first admin), admin area
 - Guest RFQ + email notification

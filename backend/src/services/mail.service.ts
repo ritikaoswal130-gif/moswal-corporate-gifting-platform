@@ -1,18 +1,15 @@
 import "dotenv/config";
-import nodemailer from "nodemailer";
+import { Resend } from "resend";
 
-const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, MAIL_FROM, NOTIFY_EMAIL } = process.env;
+const { RESEND_API_KEY, MAIL_FROM, NOTIFY_EMAIL } = process.env;
 
-export const isMailConfigured = Boolean(SMTP_HOST && SMTP_USER && SMTP_PASS);
+export const isMailConfigured = Boolean(RESEND_API_KEY && MAIL_FROM);
 
-const transporter = isMailConfigured
-  ? nodemailer.createTransport({
-      host: SMTP_HOST,
-      port: Number(SMTP_PORT || 465),
-      secure: Number(SMTP_PORT || 465) === 465,
-      auth: { user: SMTP_USER, pass: SMTP_PASS },
-    })
-  : null;
+const resend = isMailConfigured ? new Resend(RESEND_API_KEY) : null;
+
+// Until your own domain is verified in Resend, mail can only be sent from
+// onboarding@resend.dev and only to the Resend account owner's address.
+const domainVerified = Boolean(MAIL_FROM && !/resend\.dev/i.test(MAIL_FROM));
 
 const esc = (v: unknown) =>
   String(v ?? "")
@@ -25,12 +22,16 @@ interface MailInput { to: string; subject: string; html: string; replyTo?: strin
 
 /** Sends an email. Never throws: a mail problem must not fail a customer's request. */
 export async function sendMail({ to, subject, html, replyTo }: MailInput): Promise<boolean> {
-  if (!transporter) {
-    console.warn(`[mail] SMTP not configured - skipped: "${subject}"`);
+  if (!resend || !MAIL_FROM) {
+    console.warn(`[mail] Resend not configured - skipped: "${subject}"`);
     return false;
   }
   try {
-    await transporter.sendMail({ from: MAIL_FROM || SMTP_USER, to, subject, html, replyTo });
+    const { error } = await resend.emails.send({ from: MAIL_FROM, to, subject, html, replyTo });
+    if (error) {
+      console.error("[mail] Resend rejected the email:", error);
+      return false;
+    }
     return true;
   } catch (error) {
     console.error("[mail] send failed:", error);
@@ -38,7 +39,7 @@ export async function sendMail({ to, subject, html, replyTo }: MailInput): Promi
   }
 }
 
-const owner = () => NOTIFY_EMAIL || SMTP_USER || "";
+const owner = () => NOTIFY_EMAIL || "";
 
 const table = (rows: [string, unknown][]) =>
   `<table style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:14px">${rows
@@ -72,8 +73,8 @@ export async function notifyNewRFQ(rfq: {
       `<h3 style="font-family:Arial,sans-serif">Products</h3><ul style="font-family:Arial,sans-serif;font-size:14px">${items}</ul>`,
   });
 
-  // acknowledgement to the customer
-  if (rfq.guest_email) {
+  // acknowledgement to the customer (only once your own domain is verified in Resend)
+  if (rfq.guest_email && domainVerified) {
     await sendMail({
       to: rfq.guest_email,
       subject: `We received your quote request ${rfq.rfq_number} - M Oswal Marketing`,
