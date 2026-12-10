@@ -8,6 +8,13 @@ const router = Router();
 // Everything under /api/v1/admin is ADMIN only
 router.use(requireAuth, requireRoles(["ADMIN"]));
 
+// Dashboard, quotes and enquiries
+router.get("/stats", c.getStats);
+router.get("/rfqs", c.listRFQs);
+router.get("/rfqs/:id", c.getRFQ);
+router.patch("/rfqs/:id/status", c.setRFQStatus);
+router.get("/enquiries", c.listEnquiries);
+
 // Products
 router.get("/products", c.listProducts);
 router.post("/products", c.createProduct);

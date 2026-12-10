@@ -69,6 +69,18 @@ Tracks every change made while preparing the M Oswal platform for launch.
 - Not imported: 365 catalogue rows flagged for review (duplicates, bad names or categories). 3 READY products with the same name were merged (two exact duplicates; one "Premium Corporate Gift" existed in both Travel and Awards & Trophies - add the second back in the admin if needed).
 - Verified through the public API (`/categories`, `/products`).
 
+## 2026-12-10 — Admin screens (roadmap step 3)
+
+- **`/admin` (ADMIN login required; hidden from search engines; public header/footer hidden there):**
+  - Dashboard: new quotes, reviews to approve, products without price/image, counts, with links straight to the filtered lists.
+  - Products: Active/Inactive tabs, search, category filter, sort (recent, name, price), "No price / No image / No description" quick filters, bulk move to category and activate/deactivate, pagination.
+  - Product editor: basics, price range and unit, MOQ, details, specifications, tags, customisation options, flags, archive/restore/permanent delete; photo manager (upload by click or drag-drop, reorder, set main photo, alt text, delete) backed by Cloudinary.
+  - Categories: add, edit, show/hide, order, delete (blocked while products exist).
+  - Reviews: approve or reject, with Waiting/Approved/Rejected tabs.
+  - Quotes & Enquiries: list, search, status filter, detail with status updates, notes and history; website contact enquiries.
+- **Backend:** `GET /admin/stats`, `GET /admin/rfqs`, `GET /admin/rfqs/:id`, `PATCH /admin/rfqs/:id/status` (writes status history and audit log), `GET /admin/enquiries`.
+- `apiFetch` now supports file uploads and empty (204) responses; `res.cloudinary.com` allowed in `next/image`.
+
 ### Still open (next)
 - Prisma migrations + seed (roles, first admin), admin area
 - Guest RFQ + email notification

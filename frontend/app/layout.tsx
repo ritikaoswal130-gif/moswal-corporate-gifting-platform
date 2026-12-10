@@ -7,6 +7,7 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import { CatalogProvider } from "@/contexts/CatalogContext";
 import SmoothScroll from "@/components/providers/SmoothScroll";
 import PageLoader from "@/components/ui/PageLoader";
+import HideOnAdmin from "@/components/layout/HideOnAdmin";
 import { business, SITE_URL } from "@/lib/business";
 
 const geistSans = Geist({
@@ -94,7 +95,9 @@ export default function RootLayout({
               <PageLoader>
                 <Navbar />
                 <main className="flex-1">{children}</main>
-                <Footer />
+                <HideOnAdmin>
+                  <Footer />
+                </HideOnAdmin>
               </PageLoader>
             </SmoothScroll>
           </CatalogProvider>

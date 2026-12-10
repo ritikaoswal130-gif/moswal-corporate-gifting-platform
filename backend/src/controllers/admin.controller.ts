@@ -1,6 +1,8 @@
 import type { Request, Response } from "express";
 import * as s from "../schemas/admin.schema.js";
 import * as svc from "../services/admin-product.service.js";
+import * as ops from "../services/admin-ops.service.js";
+import { z } from "zod";
 import { isCloudinaryConfigured } from "../services/cloudinary.service.js";
 
 type H = (req: Request, res: Response) => Promise<void>;
@@ -100,4 +102,27 @@ export const deleteCategory = wrap("deleteCategory", async (req, res) => {
   if (r === "not_found") return notFound(res, "Category");
   if (r === "has_products") { res.status(409).json({ error: "Move or archive this category's products first" }); return; }
   res.status(204).end();
+});
+
+// ---- quotes, enquiries, stats ----
+const pageQ = z.object({ page: z.coerce.number().int().min(1).default(1), limit: z.coerce.number().int().min(1).max(100).default(20) });
+export const listRFQs = wrap("listRFQs", async (req, res) => {
+  const q = pageQ.extend({ status: z.enum(ops.RFQ_STATUSES).optional(), q: z.string().trim().max(100).optional() }).parse(req.query);
+  res.json({ data: await ops.listRFQs(q) });
+});
+export const getRFQ = wrap("getRFQ", async (req, res) => {
+  const r = await ops.getRFQ(id(req));
+  r ? res.json({ data: r }) : notFound(res, "Quote");
+});
+export const setRFQStatus = wrap("setRFQStatus", async (req, res) => {
+  const b = z.object({ status: z.enum(ops.RFQ_STATUSES), notes: z.string().trim().max(1000).optional() }).parse(req.body);
+  const r = await ops.setRFQStatus(id(req), b.status, b.notes, req.user!.id);
+  r ? res.json({ data: r }) : notFound(res, "Quote");
+});
+export const listEnquiries = wrap("listEnquiries", async (req, res) => {
+  const { page, limit } = pageQ.parse(req.query);
+  res.json({ data: await ops.listEnquiries(page, limit) });
+});
+export const getStats = wrap("getStats", async (_req, res) => {
+  res.json({ data: await ops.stats() });
 });

@@ -24,6 +24,7 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { user, logout } = useAuth();
   const pathname = usePathname();
+  if (pathname.startsWith("/admin")) return null;
 
   return (
     <>

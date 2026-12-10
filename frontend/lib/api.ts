@@ -10,8 +10,10 @@ export async function apiFetch(
     localStorage.getItem("token") ||
     sessionStorage.getItem("token");
 
+  const isForm = typeof FormData !== "undefined" && options.body instanceof FormData;
   const headers = {
-    "Content-Type": "application/json",
+    // let the browser set the multipart boundary for FormData uploads
+    ...(isForm ? {} : { "Content-Type": "application/json" }),
     ...(token && {
       Authorization: `Bearer ${token}`,
     }),
@@ -26,11 +28,13 @@ export async function apiFetch(
     }
   );
 
-  const data = await response.json();
+  if (response.status === 204) return null;
+
+  const data = await response.json().catch(() => null);
 
   if (!response.ok)
     throw new Error(
-      data.error || "Something went wrong"
+      data?.error || data?.message || "Something went wrong"
     );
 
   return data;

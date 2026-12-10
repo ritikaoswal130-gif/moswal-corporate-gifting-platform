@@ -11,6 +11,7 @@ const nextConfig: NextConfig = {
     minimumCacheTTL: 60,
     remotePatterns: [
       { protocol: "https", hostname: "cdn.sanity.io" },
+      { protocol: "https", hostname: "res.cloudinary.com" },
     ],
   },
   // Uncomment below for static export (if deploying to static host)
