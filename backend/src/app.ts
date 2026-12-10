@@ -6,6 +6,8 @@ import rateLimit from "express-rate-limit";
 import authRoutes from "./routes/auth.routes.js";
 import rfqRoutes from "./routes/rfq.routes.js";
 import productRoutes from "./routes/product.routes.js";
+import reviewRoutes from "./routes/review.routes.js";
+import meRoutes from "./routes/me.routes.js";
 
 import { env } from "./config/env.js";
 
@@ -45,6 +47,8 @@ app.use("/api/v1/auth/register", authLimiter);
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/rfq", rfqRoutes);
 app.use("/api/v1/products", productRoutes);
+app.use("/api/v1/reviews", reviewRoutes);
+app.use("/api/v1/me", meRoutes);
 
 app.get("/health", (_req, res) => {
   res.status(200).json({

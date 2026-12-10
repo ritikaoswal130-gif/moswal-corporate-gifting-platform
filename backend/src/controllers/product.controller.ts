@@ -12,7 +12,7 @@ export const getProducts = async (req: Request, res: Response): Promise<void> =>
     res.status(200).json({ message: 'Products retrieved', data: result });
   } catch (error: any) {
     if (error.name === 'ZodError') {
-      res.status(400).json({ error: 'Invalid query parameters', details: error.errors });
+      res.status(400).json({ error: 'Invalid query parameters', details: error.issues });
     } else {
       console.error('getProducts Error:', error);
       res.status(500).json({ error: 'Internal server error' });
@@ -53,7 +53,7 @@ export const createProduct = async (req: Request, res: Response): Promise<void> 
     res.status(201).json({ message: 'Product created', data: product });
   } catch (error: any) {
     if (error.name === 'ZodError') {
-      res.status(400).json({ error: 'Validation failed', details: error.errors });
+      res.status(400).json({ error: 'Validation failed', details: error.issues });
     } else {
       console.error('createProduct Error:', error);
       res.status(500).json({ error: 'Internal server error' });

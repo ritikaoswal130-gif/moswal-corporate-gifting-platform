@@ -1,4 +1,4 @@
-import * as xlsx from "xlsx";
+import { readFirstSheet } from "../../backend/scripts/lib/xlsx-compat";
 import * as fs from "fs";
 import * as path from "path";
 
@@ -147,7 +147,7 @@ function toNumber(val: unknown): number {
 
 // ─── MAIN ───
 
-function generateCatalog() {
+async function generateCatalog() {
   console.log("Reading Excel:", EXCEL_PATH);
 
   if (!fs.existsSync(EXCEL_PATH)) {
@@ -155,11 +155,7 @@ function generateCatalog() {
     process.exit(1);
   }
 
-  const workbook = xlsx.readFile(EXCEL_PATH);
-  const sheetName = workbook.SheetNames[0];
-  const worksheet = workbook.Sheets[sheetName];
-
-  const rawRows = xlsx.utils.sheet_to_json(worksheet, { defval: "" });
+  const rawRows = await readFirstSheet(EXCEL_PATH);
   console.log("Total rows in Excel:", rawRows.length);
 
   const products = rawRows

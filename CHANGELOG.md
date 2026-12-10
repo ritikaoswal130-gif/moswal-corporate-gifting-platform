@@ -25,6 +25,16 @@ Tracks every change made while preparing the M Oswal platform for launch.
 - Scripts: `npm run build`, `prisma:deploy`, `db:seed`; `postinstall` runs `prisma generate` (needed on Railway).
 - Existing data kept (3 test users, 4 test RFQs).
 
+## 2026-12-10 — Independent tasks (A1, A4, A5, A6, A7)
+
+- **A1 Dependencies:** removed `xlsx` (critical/high vulns) from backend and frontend; catalogue scripts now use `exceljs` via `backend/scripts/lib/xlsx-compat.ts`; removed obsolete `frontend/scripts/diagnose-excel.ts`; `npm audit fix` in backend. Remaining backend advisories are in `exceljs` internals (zip handling, admin-only imports) and the `prisma` CLI toolchain (build time only); fixing them needs major upgrades - revisit.
+- **A4 Catalogue audit:** `npx tsx scripts/audit-catalog.ts` writes `backend/reports/catalog-audit.csv` (git-ignored) with issues per product and blank columns for the correct name, category and prices. Finding: 533 of 589 live products have an issue; 174 use a PDF catalogue page scan as the photo.
+- **A5 Cloudinary:** `cloudinary.service.ts` (upload, delete, optimised URLs) and `upload.middleware.ts` (multer, JPEG/PNG/WebP, 8 MB). Not mounted on any route yet. Needs `CLOUDINARY_*` in `.env`.
+- **A6 Reviews:** `/api/v1/reviews` - public approved list, logged-in submit (edit returns to PENDING), own list/delete, admin/staff moderation with audit log; product `avg_rating` and `review_count` recalculated on every change.
+- **A7 Customer extras:** `/api/v1/me/views` (recently viewed, last 30) and `/api/v1/me/favorites`.
+- Fixed zod v4 error details (`error.issues`) in auth and product controllers.
+- All of the above smoke-tested against the live DB (17 checks pass, test data removed).
+
 ### Still open (next)
 - Prisma migrations + seed (roles, first admin), admin area
 - Guest RFQ + email notification

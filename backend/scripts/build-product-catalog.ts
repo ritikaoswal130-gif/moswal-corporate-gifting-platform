@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import * as XLSX from "xlsx";
+import { XLSX } from "./lib/xlsx-compat.js";
 
 const PRODUCTS_FOLDER = path.resolve(
   process.cwd(),
@@ -1024,7 +1024,7 @@ function createWorkbook(
 /* MAIN */
 /* ------------------------------------------------ */
 
-function main() {
+async function main() {
   if (!fs.existsSync(PRODUCTS_FOLDER)) {
     console.error(
       `Products folder not found:\n${PRODUCTS_FOLDER}`
@@ -1116,7 +1116,7 @@ function main() {
     finalProducts
   );
 
-  XLSX.writeFile(
+  await XLSX.writeFile(
     workbook,
     OUTPUT_FILE
   );

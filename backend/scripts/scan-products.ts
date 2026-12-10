@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import * as XLSX from "xlsx";
+import { XLSX } from "./lib/xlsx-compat.js";
 
 interface ProductRow {
   name: string;
@@ -286,7 +286,7 @@ function scanDirectory(
   return products;
 }
 
-function main() {
+async function main() {
   if (!fs.existsSync(PRODUCTS_FOLDER)) {
     console.error(
       `Products folder not found:\n${PRODUCTS_FOLDER}`
@@ -329,7 +329,7 @@ function main() {
     "Products"
   );
 
-  XLSX.writeFile(workbook, OUTPUT_FILE);
+  await XLSX.writeFile(workbook, OUTPUT_FILE);
 
   console.log(
     `\nExcel generated successfully:\n${OUTPUT_FILE}`
