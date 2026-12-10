@@ -6,6 +6,7 @@ import { getCategories, getCategorySlug } from "@/lib/catalog";
 import { useCatalog } from "@/contexts/CatalogContext";
 import Link from "next/link";
 import { motion } from "framer-motion";
+import ProductsTabs from "@/components/products/ProductsTabs";
 
 export default function ProductsPage() {
   const products = useCatalog();
@@ -37,6 +38,8 @@ export default function ProductsPage() {
             </p>
           </div>
         </AnimatedSection>
+
+        <ProductsTabs active="category" />
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 lg:gap-6">
           {categoryCards.map((cat, index) => (

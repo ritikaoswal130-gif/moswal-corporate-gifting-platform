@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import { useAuth } from "@/hooks/useAuth";
+import CustomerLists from "@/components/dashboard/CustomerLists";
 import { API_URL } from "@/lib/api";
 
 export default function DashboardPage() {
@@ -153,6 +154,7 @@ const response = await fetch(
 
           </div>
 
+          <CustomerLists />
         </div>
       </section>
     </ProtectedRoute>

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Container from "../ui/Container";
 import Button from "../ui/Button";
@@ -24,6 +24,11 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { user, logout } = useAuth();
   const pathname = usePathname();
+  useEffect(() => {
+    const open = () => setModalOpen(true);
+    window.addEventListener("open-login", open);
+    return () => window.removeEventListener("open-login", open);
+  }, []);
   if (pathname.startsWith("/admin")) return null;
 
   return (

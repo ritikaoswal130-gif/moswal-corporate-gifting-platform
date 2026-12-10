@@ -1,175 +1,155 @@
+import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import Container from "@/components/ui/Container";
 import Breadcrumb from "@/components/ui/Breadcrumb";
-import {
-  getProductBySlugAndCategory,
-  getCategorySlug,
-  getRelatedProducts,
-  getCategoryNameFromSlug,
-} from "@/lib/catalog";
-import Link from "next/link";
-import { getPublicProducts } from "@/lib/public-catalog";
+import ProductCard from "@/components/products/ProductCard";
+import ProductGallery from "@/components/products/ProductGallery";
+import ProductActions from "@/components/products/ProductActions";
+import ReviewsSection from "@/components/products/ReviewsSection";
+import StarRating from "@/components/products/StarRating";
+import { getCategorySlug } from "@/lib/catalog";
+import { getProductDetail } from "@/lib/public-catalog";
+import { priceText } from "@/lib/price-ranges";
+import { SITE_URL, business } from "@/lib/business";
 
 interface Props {
   params: Promise<{ category: string; slug: string }>;
 }
 
+const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { category, slug } = await params;
+  const data = await getProductDetail(slug);
+  if (!data || getCategorySlug(data.product.category) !== category) return { title: "Product not found" };
+  const p = data.product;
+  const price = priceText(p);
+  const description = clip(
+    `${p.short_description || p.description || `${p.name} for corporate gifting.`}${price ? ` ${price}.` : ""} Bulk orders and custom branding from M Oswal Marketing, Pune.`,
+    158
+  );
+  return {
+    title: `${p.name} | ${p.category}`,
+    description,
+    alternates: { canonical: `/products/${category}/${slug}` },
+    openGraph: { title: p.name, description, type: "website", images: p.image_path ? [{ url: p.image_path, alt: p.name }] : undefined },
+  };
+}
+
 export default async function ProductDetailPage({ params }: Props) {
   const { category, slug } = await params;
-  const products = await getPublicProducts();
-  const product = getProductBySlugAndCategory(category, slug, products);
+  const data = await getProductDetail(slug);
+  if (!data || getCategorySlug(data.product.category) !== category) notFound();
 
-  if (!product) {
-    notFound();
+  const { product, related } = data;
+  const price = priceText(product);
+  const options = product.customization_options.split(/,|\/|\|/).map((o) => o.trim()).filter(Boolean);
+  const url = `${SITE_URL}/products/${category}/${slug}`;
+
+  const jsonLd: Record<string, unknown> = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    description: product.description || product.short_description || undefined,
+    image: product.images.map((i) => i.url),
+    sku: product.slug,
+    category: product.category,
+    brand: product.brand ? { "@type": "Brand", name: product.brand } : { "@type": "Organization", name: business.name },
+    url,
+  };
+  if (product.price_min != null) {
+    jsonLd.offers = {
+      "@type": "AggregateOffer",
+      priceCurrency: "INR",
+      lowPrice: product.price_min,
+      highPrice: product.price_max ?? product.price_min,
+      availability: "https://schema.org/InStock",
+      seller: { "@type": "Organization", name: business.name },
+      url,
+    };
+  }
+  if (product.review_count) {
+    jsonLd.aggregateRating = { "@type": "AggregateRating", ratingValue: product.avg_rating, reviewCount: product.review_count };
   }
 
-  const categoryName = getCategoryNameFromSlug(category, products) || product.category;
-  const related = getRelatedProducts(product, 3, products);
+  const rows: [string, string | undefined][] = [
+    ["Minimum order", `${product.moq} units`],
+    ["Material", product.material],
+    ["Colour options", product.color],
+    ["Capacity", product.capacity],
+    ["Dimensions", product.dimensions],
+    ...product.specifications.map((s): [string, string] => [s.key, s.value]),
+    ["Delivery", "Pan India"],
+  ];
 
   return (
     <section className="py-24 bg-white min-h-screen">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <Container>
         <Breadcrumb
           items={[
             { label: "Products", href: "/products" },
-            { label: categoryName, href: `/products/${category}` },
+            { label: product.category, href: `/products/${category}` },
             { label: product.name },
           ]}
         />
 
         <div className="grid lg:grid-cols-2 gap-16 mt-8">
-          {/* Image */}
+          <ProductGallery images={product.images} name={product.name} />
+
           <div>
-            <div className="aspect-square rounded-3xl bg-slate-100 overflow-hidden relative">
-              {product.image_path ? (
-                <img
-                  src={product.image_path}  // already has /products/ prefix
-                  alt={product.name}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center text-slate-400">
-                  {product.name}
+            <p className="text-blue-600 font-medium mb-4">{product.brand || product.category}</p>
+            <h1 className="text-4xl lg:text-5xl font-semibold text-slate-900">{product.name}</h1>
+
+            <div className="mt-4"><StarRating value={product.avg_rating ?? 0} count={product.review_count} size={18} /></div>
+
+            <p className={`mt-6 text-3xl font-semibold ${price ? "text-slate-900" : "text-slate-400 text-xl"}`}>{price ?? "Price on request"}</p>
+            <p className="mt-1 text-sm text-slate-400">Indicative price. The final quotation depends on quantity and branding.</p>
+
+            {(product.description || product.short_description) && (
+              <p className="mt-8 text-slate-600 leading-relaxed text-lg whitespace-pre-line">{product.description || product.short_description}</p>
+            )}
+
+            <dl className="mt-10 space-y-5">
+              {rows.filter(([, v]) => v).map(([k, v]) => (
+                <div key={k} className="flex justify-between gap-6 border-b pb-4">
+                  <dt className="text-slate-600">{k}</dt>
+                  <dd className="font-medium text-right">{v}</dd>
                 </div>
-              )}
-            </div>
-          </div>
+              ))}
+            </dl>
 
-          {/* Details */}
-          <div>
-            <p className="text-blue-600 font-medium mb-4">
-              {product.brand || categoryName}
-            </p>
-
-            <h1 className="text-5xl font-semibold text-slate-900">
-              {product.name}
-            </h1>
-
-            <p className="mt-8 text-slate-600 leading-relaxed text-lg">
-              {product.description || product.short_description}
-            </p>
-
-            <div className="mt-10 space-y-5">
-              <div className="flex justify-between border-b pb-4">
-                <span className="text-slate-600">MOQ</span>
-                <span className="font-medium">{product.moq} Units</span>
-              </div>
-
-              {product.material && (
-                <div className="flex justify-between border-b pb-4">
-                  <span className="text-slate-600">Material</span>
-                  <span className="font-medium">{product.material}</span>
-                </div>
-              )}
-
-              {product.color && (
-                <div className="flex justify-between border-b pb-4">
-                  <span className="text-slate-600">Color Options</span>
-                  <span className="font-medium">{product.color}</span>
-                </div>
-              )}
-
-              {product.dimensions && (
-                <div className="flex justify-between border-b pb-4">
-                  <span className="text-slate-600">Dimensions</span>
-                  <span className="font-medium">{product.dimensions}</span>
-                </div>
-              )}
-
-              <div className="flex justify-between border-b pb-4">
-                <span className="text-slate-600">Delivery</span>
-                <span className="font-medium">Pan India</span>
-              </div>
-            </div>
-
-            {product.customization_options && (
+            {options.length > 0 && (
               <div className="mt-10">
-                <h3 className="text-2xl font-semibold mb-6">
-                  Available Customizations
-                </h3>
+                <h2 className="text-2xl font-semibold mb-6">Available Customizations</h2>
                 <div className="flex flex-wrap gap-3">
-                  {product.customization_options
-                    .split(/,|\/|\|/)
-                    .map((opt) => opt.trim())
-                    .filter(Boolean)
-                    .map((opt) => (
-                      <span
-                        key={opt}
-                        className="px-4 py-2 bg-blue-50 text-blue-600 rounded-full text-sm"
-                      >
-                        {opt}
-                      </span>
-                    ))}
+                  {options.map((opt) => (
+                    <span key={opt} className="px-4 py-2 bg-blue-50 text-blue-600 rounded-full text-sm">{opt}</span>
+                  ))}
                 </div>
               </div>
             )}
 
-            <div className="flex gap-4 mt-12">
-              <Link
-                href="/request-quote"
-                className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-xl font-medium transition-all duration-300 text-center"
-              >
+            <div className="flex flex-wrap gap-4 mt-12">
+              <Link href="/request-quote" className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-xl font-medium transition-all duration-300 text-center">
                 Request Quote
               </Link>
-              <button className="border border-slate-300 hover:bg-slate-50 text-slate-900 px-8 py-4 rounded-xl font-medium transition-all duration-300">
+              <Link href="/contact" className="border border-slate-300 hover:bg-slate-50 text-slate-900 px-8 py-4 rounded-xl font-medium transition-all duration-300">
                 Contact Team
-              </button>
+              </Link>
+              {product.id && <ProductActions productId={product.id} />}
             </div>
           </div>
         </div>
 
-        {/* Related Products */}
+        {product.id && <ReviewsSection productId={product.id} avg={product.avg_rating ?? 0} count={product.review_count ?? 0} />}
+
         {related.length > 0 && (
-          <section className="mt-32">
+          <section className="mt-24">
             <h2 className="text-3xl font-semibold mb-10">Related Products</h2>
             <div className="grid md:grid-cols-3 gap-6">
-              {related.map((item) => (
-                <Link
-                  key={item.slug}
-                  href={`/products/${getCategorySlug(item.category)}/${item.slug}`}
-                  className="block group border border-slate-200 rounded-3xl overflow-hidden hover:shadow-lg transition-all duration-300"
-                >
-                  <div className="h-48 bg-slate-100 relative overflow-hidden">
-                    {item.image_path ? (
-                      <img
-                        src={item.image_path}
-                        alt={item.name}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-slate-400 text-sm">
-                        {item.name}
-                      </div>
-                    )}
-                  </div>
-                  <div className="p-6">
-                    <h3 className="font-semibold text-slate-900">{item.name}</h3>
-                    <p className="text-sm text-slate-500 mt-1">
-                      MOQ {item.moq}+
-                    </p>
-                  </div>
-                </Link>
-              ))}
+              {related.slice(0, 3).map((item) => <ProductCard key={item.slug} product={item} />)}
             </div>
           </section>
         )}

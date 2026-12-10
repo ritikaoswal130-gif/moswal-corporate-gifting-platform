@@ -81,7 +81,8 @@ export default function PageLoader({ children }: Props) {
         )}
       </AnimatePresence>
 
-      {!loading && children}
+      {/* Always rendered so search engines and slow connections get real content; the splash overlays it. */}
+      {children}
     </>
   );
 }

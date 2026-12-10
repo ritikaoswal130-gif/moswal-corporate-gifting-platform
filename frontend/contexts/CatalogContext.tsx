@@ -1,23 +1,12 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { readyProducts } from "@/lib/catalog";
+import { createContext, useContext, type ReactNode } from "react";
 import type { CatalogProduct } from "@/types/product";
 
-const CatalogContext = createContext<CatalogProduct[]>(readyProducts);
+const CatalogContext = createContext<CatalogProduct[]>([]);
 
-export function CatalogProvider({ children }: { children: ReactNode }) {
-  const [products, setProducts] = useState<CatalogProduct[]>(readyProducts);
-
-  useEffect(() => {
-    fetch("/api/catalog")
-      .then((response) => (response.ok ? response.json() : null))
-      .then((data) => {
-        if (Array.isArray(data?.products)) setProducts(data.products);
-      })
-      .catch(() => undefined);
-  }, []);
-
+/** Products are loaded on the server (see app/layout.tsx) and shared with client components. */
+export function CatalogProvider({ children, products }: { children: ReactNode; products: CatalogProduct[] }) {
   return <CatalogContext.Provider value={products}>{children}</CatalogContext.Provider>;
 }
 

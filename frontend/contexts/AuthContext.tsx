@@ -115,13 +115,6 @@ export function AuthProvider({
     setUser(null);
   }
 
-  if (loading)
-    return (
-      <div className="flex h-screen items-center justify-center text-lg">
-        Loading...
-      </div>
-    );
-
   return (
     <AuthContext.Provider
       value={{

@@ -5,11 +5,13 @@ import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { getCategories, getCategorySlug, getProductsByCategory } from "@/lib/catalog";
 import { usePathname } from "next/navigation";
+import { useCatalog } from "@/contexts/CatalogContext";
 
 export default function MobileCategorySheet() {
   const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();
-  const categories = getCategories();
+  const products = useCatalog();
+  const categories = getCategories(products);
 
   const currentCategorySlug = pathname.split("/")[2];
 
@@ -78,7 +80,7 @@ export default function MobileCategorySheet() {
               <div className="overflow-y-auto max-h-[50vh] p-4 space-y-1">
                 {categories.map((cat) => {
                   const slug = getCategorySlug(cat);
-                  const count = getProductsByCategory(slug).length;
+                  const count = getProductsByCategory(slug, products).length;
                   const isActive = slug === currentCategorySlug;
 
                   return (

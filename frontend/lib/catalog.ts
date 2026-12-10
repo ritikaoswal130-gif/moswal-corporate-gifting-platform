@@ -1,14 +1,4 @@
 import { CatalogProduct } from "@/types/product";
-import catalogJson from "./catalog.json";
-
-export const allProducts: CatalogProduct[] = (catalogJson as any).products || [];
-export const generatedAt = (catalogJson as any).generated_at || "";
-
-// ─── Filters ───
-
-export const readyProducts = allProducts.filter(
-  (p) => p.review_status === "READY" && p.category !== "Uncategorized"
-);
 
 // ─── Slug Helpers ───
 
@@ -24,7 +14,7 @@ export function slugify(text: string): string {
 
 // ─── Category Helpers ───
 
-export function getCategories(products: CatalogProduct[] = readyProducts): string[] {
+export function getCategories(products: CatalogProduct[]): string[] {
   const cats = new Set(products.map((p) => p.category));
   return Array.from(cats).sort();
 }
@@ -33,23 +23,23 @@ export function getCategorySlug(categoryName: string): string {
   return slugify(categoryName);
 }
 
-export function getCategoryNameFromSlug(slug: string, products: CatalogProduct[] = readyProducts): string | undefined {
+export function getCategoryNameFromSlug(slug: string, products: CatalogProduct[]): string | undefined {
   const product = products.find((p) => slugify(p.category) === slug);
   return product?.category;
 }
 
-export function getProductsByCategory(categorySlug: string, products: CatalogProduct[] = readyProducts): CatalogProduct[] {
+export function getProductsByCategory(categorySlug: string, products: CatalogProduct[]): CatalogProduct[] {
   return products.filter((p) => slugify(p.category) === categorySlug);
 }
 
-export function getProductBySlug(slug: string, products: CatalogProduct[] = readyProducts): CatalogProduct | undefined {
+export function getProductBySlug(slug: string, products: CatalogProduct[]): CatalogProduct | undefined {
   return products.find((p) => p.slug === slug);
 }
 
 export function getProductBySlugAndCategory(
   categorySlug: string,
   productSlug: string,
-  products: CatalogProduct[] = readyProducts
+  products: CatalogProduct[]
 ): CatalogProduct | undefined {
   return products.find(
     (p) => slugify(p.category) === categorySlug && p.slug === productSlug
@@ -59,7 +49,7 @@ export function getProductBySlugAndCategory(
 export function getRelatedProducts(
   product: CatalogProduct,
   limit: number = 4,
-  products: CatalogProduct[] = readyProducts
+  products: CatalogProduct[]
 ): CatalogProduct[] {
   return products
     .filter(

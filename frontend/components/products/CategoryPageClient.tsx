@@ -11,6 +11,10 @@ import {
 } from "@/lib/catalog";
 import Link from "next/link";
 import { motion } from "framer-motion";
+import { useCatalog } from "@/contexts/CatalogContext";
+import ProductCard from "@/components/products/ProductCard";
+import SortSelect from "@/components/products/SortSelect";
+import { sortProducts, type SortKey } from "@/lib/product-sort";
 
 interface CategoryPageClientProps {
   category: string;
@@ -25,10 +29,12 @@ export default function CategoryPageClient({
   products,
   categories,
 }: CategoryPageClientProps) {
+  const allProducts = useCatalog();
   const [searchQuery, setSearchQuery] = useState("");
+  const [sort, setSort] = useState<SortKey>("relevance");
 
   const filteredProducts = useMemo(() => {
-    if (!searchQuery.trim()) return products;
+    const base = !searchQuery.trim() ? products : (() => {
     const q = searchQuery.toLowerCase();
     return products.filter((p) =>
       [p.name, p.brand, p.material, p.color, p.customization_options]
@@ -37,7 +43,9 @@ export default function CategoryPageClient({
         .toLowerCase()
         .includes(q)
     );
-  }, [products, searchQuery]);
+    })();
+    return sortProducts(base, sort);
+  }, [products, searchQuery, sort]);
 
   return (
     <section className="py-32 bg-white min-h-screen">
@@ -59,7 +67,7 @@ export default function CategoryPageClient({
               <div className="space-y-1">
                 {categories.map((cat) => {
                   const slug = getCategorySlug(cat);
-                  const count = getProductsByCategory(slug).length;
+                  const count = getProductsByCategory(slug, allProducts).length;
                   const isActive = slug === category;
 
                   return (
@@ -84,6 +92,9 @@ export default function CategoryPageClient({
                   );
                 })}
               </div>
+              <Link href="/products/price" className="mt-6 block rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm font-medium text-blue-700 hover:bg-blue-100">
+                Shop by price →
+              </Link>
             </div>
           </aside>
 
@@ -92,9 +103,12 @@ export default function CategoryPageClient({
             <h1 className="text-4xl font-semibold text-slate-900 mb-2">
               {categoryName}
             </h1>
-            <p className="text-slate-500 mb-6">
-              {products.length} product{products.length !== 1 ? "s" : ""}
-            </p>
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-slate-500">
+                {products.length} product{products.length !== 1 ? "s" : ""}
+              </p>
+              <SortSelect value={sort} onChange={setSort} />
+            </div>
 
             {/* Search Bar */}
             <div className="mb-6 relative">
@@ -161,40 +175,9 @@ export default function CategoryPageClient({
                     key={product.slug}
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.4, delay: index * 0.05 }}
+                    transition={{ duration: 0.4, delay: Math.min(index, 12) * 0.05 }}
                   >
-                    <Link
-                      href={`/products/${category}/${product.slug}`}
-                      className="block group border border-slate-200 rounded-3xl overflow-hidden hover:shadow-lg transition-all duration-300 bg-white"
-                    >
-                      <div className="h-56 relative overflow-hidden bg-slate-100">
-                        <ImageWithFallback
-                          src={product.image_path}
-                          alt={product.name}
-                          fill
-                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                          className="group-hover:scale-105 transition-transform duration-500"
-                        />
-                      </div>
-                      <div className="p-6">
-                        <p className="text-sm text-blue-600 mb-2">
-                          {product.brand || categoryName}
-                        </p>
-                        <h3 className="text-lg font-semibold text-slate-900 line-clamp-2">
-                          {product.name}
-                        </h3>
-                        <div className="flex gap-2 mt-4 flex-wrap">
-                          <span className="text-xs bg-blue-50 text-blue-600 px-3 py-1 rounded-full">
-                            MOQ {product.moq}+
-                          </span>
-                          {product.customization_options && (
-                            <span className="text-xs bg-slate-100 text-slate-700 px-3 py-1 rounded-full">
-                              Custom Branding
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </Link>
+                    <ProductCard product={product} />
                   </motion.div>
                 ))}
               </div>

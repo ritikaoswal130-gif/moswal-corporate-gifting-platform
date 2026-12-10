@@ -2,6 +2,23 @@
 
 Tracks every change made while preparing the M Oswal platform for launch.
 
+## 2026-12-10 — Public site now reads from the database
+
+### Added
+- **Shop by price** (`/products/price`, `/products/price/<range>`): ranges 1-200, 201-500, 501-800, 801-1200, 1201-1500, 1501-2000, 2001-3000, above 3000 (edit in `frontend/lib/price-ranges.ts`). Listed by starting price.
+- Price shown on cards and product pages ("Price on request" when unset); sorting (price low/high, rating, name) and a rating filter.
+- Star ratings, approved reviews list and a rating form for logged-in customers; Save button; "recently viewed" and "saved products" on the customer dashboard.
+- Product pages: per-product title/description, canonical URL, Product JSON-LD (price, rating), photo gallery, specifications.
+- Backend `GET /api/v1/catalog` (lean storefront list, cached 60s); public list page size capped at 100.
+
+### Changed
+- Home, products, categories, product detail, search, footer and sitemap all read from the API (60s revalidate); edits in /admin appear within about a minute.
+- Wrong category in a product URL now returns 404.
+- SEO: page content is no longer hidden behind the "Loading..." gates (AuthProvider, PageLoader splash now overlays).
+
+### Removed
+- Sanity (`/studio`, `sanity/`, packages), `catalog.json` and its generator, `/api/catalog`, `styled-components`.
+
 ## 2026-12-10 — Launch blockers
 
 ### Fixed

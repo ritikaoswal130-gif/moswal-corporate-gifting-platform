@@ -9,6 +9,7 @@ import SmoothScroll from "@/components/providers/SmoothScroll";
 import PageLoader from "@/components/ui/PageLoader";
 import HideOnAdmin from "@/components/layout/HideOnAdmin";
 import { business, SITE_URL } from "@/lib/business";
+import { getPublicProducts } from "@/lib/public-catalog";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -74,11 +75,13 @@ const localBusinessJsonLd = {
   })),
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const products = await getPublicProducts();
+
   return (
     <html
       lang="en"
@@ -90,7 +93,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd).replace(/</g, "\\u003c") }}
         />
         <AuthProvider>
-          <CatalogProvider>
+          <CatalogProvider products={products}>
             <SmoothScroll>
               <PageLoader>
                 <Navbar />

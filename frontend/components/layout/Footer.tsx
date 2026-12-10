@@ -2,6 +2,7 @@ import Container from "../ui/Container";
 import Link from "next/link";
 import Image from "next/image";
 import { getCategories, getCategorySlug } from "@/lib/catalog";
+import { getPublicProducts } from "@/lib/public-catalog";
 import { business, mapsUrl } from "@/lib/business";
 
 // SVG Icons as components (no extra dependencies)
@@ -35,8 +36,8 @@ const PinterestIcon = () => (
   </svg>
 );
 
-export default function Footer() {
-  const categories = getCategories().slice(0, 4);
+export default async function Footer() {
+  const categories = getCategories(await getPublicProducts()).slice(0, 4);
 
   return (
     <footer className="border-t border-slate-200 bg-slate-50">

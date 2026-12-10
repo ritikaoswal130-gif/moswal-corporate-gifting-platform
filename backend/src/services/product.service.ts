@@ -8,8 +8,8 @@ export class ProductService {
    */
   static async getProducts(filters: any) {
     const { page = 1, limit = 20, search, category, tags, occasions, featured, minMoq, sort, minPrice, maxPrice, minRating } = filters;
-    const skip = (Number(page) - 1) * Number(limit);
-    const take = Number(limit);
+    const take = Math.min(Math.max(Number(limit) || 20, 1), 100);
+    const skip = (Math.max(Number(page) || 1, 1) - 1) * take;
 
     // Build Where Clause
     const where: Prisma.ProductWhereInput = { active: true };
@@ -90,6 +90,7 @@ export class ProductService {
       where: { slug, active: true },
       include: {
         category: { select: { name: true, slug: true } },
+        brand: { select: { name: true } },
         images: { orderBy: { display_order: 'asc' } },
         tags: { include: { tag: true } },
         occasions: { include: { occasion: true } }
