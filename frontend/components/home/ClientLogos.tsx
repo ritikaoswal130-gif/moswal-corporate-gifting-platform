@@ -3,77 +3,81 @@
 import Container from "../ui/Container";
 import AnimatedSection from "../ui/AnimatedSection";
 import { motion } from "framer-motion";
+import Image from "next/image";
 
 const clients = [
-  "CLIENT 01",
-  "CLIENT 02",
-  "CLIENT 03",
-  "CLIENT 04",
-  "CLIENT 05",
-  "CLIENT 06",
-  "CLIENT 07",
-  "CLIENT 08",
+  { name: "Atmus", logo: "/logos/atmus.png" },
+  { name: "Adalvo", logo: "/logos/adalvo.png" },
+  { name: "Valvoline", logo: "/logos/valvoline.png" },
+  { name: "Endurance", logo: "/logos/endurance.png" },
+  { name: "Tata Autocomp", logo: "/logos/tata_autocomp.png" },
+  { name: "Capita", logo: "/logos/capita.png" },
+  { name: "Wabtec", logo: "/logos/wabtec.png" },
 ];
 
 export default function ClientLogos() {
   return (
-    <section className="relative py-32 overflow-hidden bg-slate-50">
+    <section className="relative overflow-hidden bg-slate-50 py-32">
       <Container>
         <AnimatedSection>
-          <div className="text-center mb-14">
-            <p className="text-sm uppercase tracking-[0.2em] text-slate-500 mb-4">
+          <div className="mb-14 text-center">
+            <p className="mb-4 text-sm uppercase tracking-[0.2em] text-slate-500">
               Trusted By Businesses
             </p>
 
-            <h2 className="text-3xl md:text-4xl font-semibold text-slate-900">
+            <h2 className="text-3xl font-semibold text-slate-900 md:text-4xl">
               Supporting Corporate Gifting Across Industries
             </h2>
           </div>
         </AnimatedSection>
 
-        <div className="relative">
-
-          {/* Left Blur */}
-          <div className="absolute left-0 top-0 bottom-0 w-32 bg-gradient-to-r from-slate-50 to-transparent z-10" />
-
-          {/* Right Blur */}
-          <div className="absolute right-0 top-0 bottom-0 w-32 bg-gradient-to-l from-slate-50 to-transparent z-10" />
-
-          <motion.div
-            animate={{
-              x: ["0%", "-50%"],
-            }}
-            transition={{
-              repeat: Infinity,
-              duration: 20,
-              ease: "linear",
-            }}
-            className="flex gap-6 w-max"
-          >
+        <div className="relative overflow-hidden">
+  <motion.div
+    animate={{ x: ["0%", "-50%"] }}
+    transition={{ repeat: Infinity, duration: 25, ease: "linear" }}
+    className="
+      flex w-max gap-6
+      [mask-image:linear-gradient(to_right,transparent_0%,black_8%,black_92%,transparent_100%)]
+      [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_8%,black_92%,transparent_100%)]
+    "
+  >
             {[...clients, ...clients].map((client, index) => (
               <div
-                key={`${client}-${index}`}
+                key={`${client.name}-${index}`}
                 className="
-                  min-w-[220px]
+                  flex
                   h-[110px]
+                  min-w-[220px]
+                  items-center
+                  justify-center
                   rounded-3xl
                   border
                   border-slate-200
                   bg-white
+                  px-8
                   shadow-sm
-                  flex
-                  items-center
-                  justify-center
-                  font-semibold
-                  tracking-wide
-                  text-slate-600
                   transition-all
                   duration-300
                   hover:-translate-y-1
                   hover:shadow-md
                 "
               >
-                {client}
+                <Image
+                  src={client.logo}
+                  alt={client.name}
+                  width={140}
+                  height={48}
+                  className="
+                    h-10
+                    w-auto
+                    max-w-[140px]
+                    object-contain
+                    transition-all
+                    duration-300
+                    hover:opacity-100
+                    
+                  "
+                />
               </div>
             ))}
           </motion.div>

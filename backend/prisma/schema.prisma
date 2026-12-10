@@ -1,5 +1,6 @@
 datasource db {
   provider = "postgresql"
+
 }
 
 generator client {
@@ -41,6 +42,17 @@ model Category {
   updated_at  DateTime  @updatedAt
 }
 
+model Brand {
+  id         String    @id @default(uuid())
+  name       String    @unique
+  logo_url   String?
+
+  products   Product[]
+
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+}
+
 model Product {
   id                    String   @id @default(uuid())
   name                  String
@@ -49,6 +61,17 @@ model Product {
   short_description     String?
   category_id           String
   category              Category @relation(fields: [category_id], references: [id])
+  brand_id String?
+brand    Brand? @relation(fields: [brand_id], references: [id])
+
+material String?
+color String?
+capacity String?
+dimensions String?
+
+best_seller Boolean @default(false)
+new_arrival Boolean @default(false)
+eco_friendly Boolean @default(false)
   moq                   Int      @default(50)
   featured              Boolean  @default(false)
   active                Boolean  @default(true)
@@ -61,7 +84,7 @@ model Product {
   occasions        ProductOccasion[]
   favorites        Favorite[]
   rfq_cart_items   RFQCartItem[]
-  rfq_items        RFQItem[]
+
 }
 
 model ProductImage {
@@ -152,13 +175,16 @@ model RFQ {
 }
 
 model RFQItem {
-  id         String   @id @default(uuid())
-  rfq_id     String
-  rfq        RFQ      @relation(fields: [rfq_id], references: [id], onDelete: Cascade)
-  product_id String
-  product    Product  @relation(fields: [product_id], references: [id])
-  quantity   Int
-  notes      String?
+  id           String   @id @default(uuid())
+
+  rfq_id       String
+  rfq          RFQ      @relation(fields: [rfq_id], references: [id], onDelete: Cascade)
+
+  product_name String
+
+  quantity     Int
+
+  created_at   DateTime @default(now())
 }
 
 model RFQStatusHistory {

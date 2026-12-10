@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
-import { ProductService } from '../services/product.service';
-import { createProductSchema, productQuerySchema, updateProductSchema } from '../schemas/product.schema';
+import { ProductService } from '../services/product.service.js';
+import { createProductSchema, productQuerySchema, updateProductSchema } from '../schemas/product.schema.js';
 
 export const getProducts = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -23,7 +23,7 @@ export const getProducts = async (req: Request, res: Response): Promise<void> =>
 export const getProductBySlug = async (req: Request, res: Response): Promise<void> => {
   try {
     const { slug } = req.params;
-    const product = await ProductService.getProductBySlug(slug);
+    const product = await ProductService.getProductBySlug(String(slug));
 
     if (!product) {
       res.status(404).json({ error: 'Product not found' });
@@ -66,7 +66,7 @@ export const deleteProduct = async (req: Request, res: Response): Promise<void> 
     const { id } = req.params;
     const adminId = req.user!.id;
 
-    await ProductService.softDeleteProduct(id, adminId);
+    await ProductService.softDeleteProduct(String(id), adminId);
     
     res.status(200).json({ message: 'Product successfully archived' });
   } catch (error) {

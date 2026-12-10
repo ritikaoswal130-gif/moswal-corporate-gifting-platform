@@ -69,52 +69,6 @@ export default function AboutPage() {
         </Container>
       </section>
 
-      {/* SERVICES */}
-
-      <section className="py-24 bg-slate-50">
-        <Container>
-
-          <div className="text-center mb-16">
-
-            <p className="uppercase tracking-[0.25em] text-sm text-blue-600 mb-4">
-              What We Offer
-            </p>
-
-            <h2 className="text-5xl font-semibold">
-              Corporate Gifting Services
-            </h2>
-
-          </div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-
-            {[
-              "Screen Printing",
-              "Embroidery",
-              "Laser Engraving",
-              "Custom Packaging",
-            ].map((service) => (
-              <div
-                key={service}
-                className="
-                  bg-white
-                  rounded-3xl
-                  p-8
-                  border
-                  border-slate-200
-                "
-              >
-                <h3 className="font-semibold text-xl">
-                  {service}
-                </h3>
-              </div>
-            ))}
-
-          </div>
-
-        </Container>
-      </section>
-
       {/* CONTACT */}
 
       <section className="py-24">
@@ -137,13 +91,14 @@ export default function AboutPage() {
                 <div>
                   <strong>Email:</strong>
                   <br />
-                  info@moswalmarketing.com
+                  moswalm@gmail.com
                 </div>
 
                 <div>
                   <strong>Phone:</strong>
                   <br />
-                  +91 XXXXX XXXXX
+                  +91 9822513458 /
+                  +91 9762292728
                 </div>
 
                 <div>

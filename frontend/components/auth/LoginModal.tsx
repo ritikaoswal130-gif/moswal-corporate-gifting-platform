@@ -1,172 +1,115 @@
 "use client";
 
 import { useState } from "react";
+import LoginForm from "./LoginForm";
+import RegisterForm from "./RegisterForm";
 
-type LoginModalProps = {
+interface Props {
   isOpen: boolean;
   onClose: () => void;
-};
+}
 
 export default function LoginModal({
   isOpen,
   onClose,
-}: LoginModalProps) {
-  const [isLogin, setIsLogin] = useState(true);
+}: Props) {
+  const [login, setLogin] = useState(true);
+
+  const [message, setMessage] = useState("");
 
   if (!isOpen) return null;
 
   return (
-    <div
-      className="
-        fixed inset-0 z-[100]
-        bg-black/50
-        backdrop-blur-sm
-        flex items-center justify-center
-        p-4
-      "
-    >
-      <div
-        className="
-          bg-white
-          rounded-3xl
-          shadow-2xl
-          w-full
-          max-w-5xl
-          overflow-hidden
-          relative
-        "
-      >
+    <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-center justify-center px-4">
+
+      <div className="relative w-full max-w-md rounded-3xl bg-white p-8 shadow-2xl">
+
         <button
           onClick={onClose}
-          className="
-            absolute top-6 right-6
-            text-slate-500
-            hover:text-slate-900
-            text-xl
-          "
+          className="absolute right-6 top-5 text-2xl text-slate-500 hover:text-black"
         >
           ×
         </button>
 
-        <div className="grid md:grid-cols-2">
-
-          {/* LEFT */}
-
-          <div className="p-12">
-
-            <p className="text-blue-600 text-sm uppercase tracking-[0.2em] mb-4">
-              Welcome
-            </p>
-
-            <h2 className="text-4xl font-semibold mb-8">
-              {isLogin ? "Sign In" : "Create Account"}
-            </h2>
-
-            <form className="space-y-5">
-
-              {!isLogin && (
-                <input
-                  type="text"
-                  placeholder="Full Name"
-                  className="
-                    w-full
-                    border border-slate-300
-                    rounded-xl
-                    px-4 py-4
-                  "
-                />
-              )}
-
-              <input
-                type="email"
-                placeholder="Email Address"
-                className="
-                  w-full
-                  border border-slate-300
-                  rounded-xl
-                  px-4 py-4
-                "
-              />
-
-              <input
-                type="password"
-                placeholder="Password"
-                className="
-                  w-full
-                  border border-slate-300
-                  rounded-xl
-                  px-4 py-4
-                "
-              />
-
-              <button
-                type="submit"
-                className="
-                  w-full
-                  bg-blue-600
-                  hover:bg-blue-700
-                  text-white
-                  py-4
-                  rounded-xl
-                  font-medium
-                  transition-all
-                "
-              >
-                {isLogin ? "Login" : "Create Account"}
-              </button>
-
-            </form>
+        {message && (
+          <div className="mb-5 rounded-xl border border-green-200 bg-green-50 p-4 text-green-700">
+            {message}
           </div>
+        )}
 
-          {/* RIGHT */}
+        <div className="mb-8">
 
-          <div
-            className="
-              bg-slate-50
-              p-12
-              flex flex-col
-              justify-center
-            "
-          >
-            <h3 className="text-3xl font-semibold mb-6">
-              {isLogin
-                ? "New Here?"
-                : "Already Have An Account?"}
-            </h3>
+          <h2 className="text-3xl font-semibold">
+            {login ? "Welcome Back" : "Create Business Account"}
+          </h2>
 
-            <p className="text-slate-600 leading-relaxed mb-8">
-              Manage quotations, track requests,
-              save business details and streamline
-              corporate gifting purchases.
-            </p>
-
-            <ul className="space-y-4 text-slate-700 mb-10">
-              <li>Track RFQ Requests</li>
-              <li>Manage Company Profile</li>
-              <li>Faster Quote Processing</li>
-              <li>Dedicated Support</li>
-            </ul>
-
-            <button
-              onClick={() => setIsLogin(!isLogin)}
-              className="
-                border
-                border-slate-300
-                rounded-xl
-                py-4
-                font-medium
-                hover:bg-white
-              "
-            >
-              {isLogin
-                ? "Create Account"
-                : "Sign In"}
-            </button>
-
-          </div>
+          <p className="mt-2 text-slate-500">
+            {login
+              ? "Login to continue."
+              : "Join M Oswal Marketing."}
+          </p>
 
         </div>
+
+        {login ? (
+          <LoginForm
+            onSuccess={() => {
+              setMessage("");
+              onClose();
+            }}
+          />
+        ) : (
+          <RegisterForm
+            onSuccess={() => {
+              setMessage(
+                "Account created successfully. Please login."
+              );
+
+              setLogin(true);
+            }}
+          />
+        )}
+
+        <div className="mt-8 border-t pt-6 text-center">
+
+          {login ? (
+            <>
+              <span className="text-slate-500">
+                New here?
+              </span>
+
+              <button
+                onClick={() => {
+                  setMessage("");
+                  setLogin(false);
+                }}
+                className="ml-2 font-semibold text-blue-700"
+              >
+                Create Account
+              </button>
+            </>
+          ) : (
+            <>
+              <span className="text-slate-500">
+                Already have an account?
+              </span>
+
+              <button
+                onClick={() => {
+                  setMessage("");
+                  setLogin(true);
+                }}
+                className="ml-2 font-semibold text-blue-700"
+              >
+                Login
+              </button>
+            </>
+          )}
+
+        </div>
+
       </div>
+
     </div>
   );
 }

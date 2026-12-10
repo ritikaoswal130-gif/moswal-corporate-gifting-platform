@@ -1,10 +1,10 @@
 import { Request, Response } from 'express';
 import bcrypt from 'bcrypt';
 import { PrismaClient } from '@prisma/client';
-import { generateToken } from '../utils/jwt';
-import { loginSchema, registerSchema } from '../schemas/auth.schema';
+import { generateToken } from '../utils/jwt.js';
+import { loginSchema, registerSchema } from '../schemas/auth.schema.js';
 
-import prisma from "../config/prisma";
+import prisma from "../config/prisma.js";
 
 export const login = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -69,7 +69,7 @@ export const register = async (req: Request, res: Response): Promise<void> => {
       customerRole = await prisma.role.create({ data: { name: 'CUSTOMER' } });
     }
 
-    const password_hash = await bcrypt.hash(data.password, 10);
+    const password_hash = await bcrypt.hash(data.password, 12);
 
     const newUser = await prisma.user.create({
       data: {

@@ -1,24 +1,62 @@
-import express from 'express';
-import cors from 'cors';
-import dotenv from 'dotenv';
-import authRoutes from './routes/auth.routes';
+import express from "express";
+import cors from "cors";
+import helmet from "helmet";
+import rateLimit from "express-rate-limit";
 
-import { env } from "./config/env";
+import authRoutes from "./routes/auth.routes.js";
+import rfqRoutes from "./routes/rfq.routes.js";
+import productRoutes from "./routes/product.routes.js";
 
+import { env } from "./config/env.js";
 
 const app = express();
 
-app.use(cors({
-  origin: env.CORS_ORIGIN || '*'
-}));
-app.use(express.json());
+// Behind Render/Railway proxies: use the real client IP for rate limiting
+app.set("trust proxy", 1);
+app.use(helmet());
 
-// Routes
-app.use('/api/v1/auth', authRoutes);
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "Too many attempts. Please try again later." },
+});
 
-// Healthcheck
-app.get('/health', (req, res) => {
-  res.status(200).json({ status: 'OK', timestamp: new Date() });
+const apiLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 120,
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+app.use(
+  cors({
+    origin: env.CORS_ORIGIN,
+    credentials: true,
+  })
+);
+
+app.use(express.json({ limit: "100kb" }));
+app.use("/api", apiLimiter);
+
+app.use("/api/v1/auth/login", authLimiter);
+app.use("/api/v1/auth/register", authLimiter);
+app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/rfq", rfqRoutes);
+app.use("/api/v1/products", productRoutes);
+
+app.get("/health", (_req, res) => {
+  res.status(200).json({
+    status: "OK",
+    timestamp: new Date().toISOString(),
+  });
+});
+
+// Global error handler
+app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  console.error(err);
+  res.status(err.status || 500).json({ error: "Internal server error" });
 });
 
 export default app;
