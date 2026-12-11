@@ -59,7 +59,7 @@ export default function Hero() {
         <div className="grid lg:grid-cols-2 gap-10 lg:gap-12 items-center min-h-auto lg:min-h-[80vh] py-10 lg:py-16">
           
           {/* LEFT CONTENT */}
-          <div className="max-w-xl">
+          <div className="max-w-xl min-w-0">
             <AnimatedSection>
               <h1 className="text-4xl sm:text-5xl lg:text-[3.5rem] xl:text-6xl font-semibold tracking-tight text-slate-900 leading-[1.1]">
                 Bulk Corporate Gifts
@@ -129,7 +129,7 @@ export default function Hero() {
           </div>
 
           {/* RIGHT: Category Cards */}
-          <div className="relative">
+          <div className="relative min-w-0">
             {/* Desktop: Floating 2x2 Grid */}
             <div className="hidden lg:grid grid-cols-2 gap-4 relative">
               {categories.map((category, index) => (

@@ -48,7 +48,7 @@ export default function CategoryPageClient({
   }, [products, searchQuery, sort]);
 
   return (
-    <section className="py-32 bg-white min-h-screen">
+    <section className="py-24 sm:py-32 bg-white min-h-screen">
       <Container>
         <Breadcrumb
           items={[
@@ -169,7 +169,7 @@ export default function CategoryPageClient({
                 )}
               </div>
             ) : (
-              <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-6">
+              <div className="grid grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-6">
                 {filteredProducts.map((product, index) => (
                   <motion.div
                     key={product.slug}

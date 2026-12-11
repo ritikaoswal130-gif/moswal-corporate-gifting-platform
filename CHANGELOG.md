@@ -2,6 +2,11 @@
 
 Tracks every change made while preparing the M Oswal platform for launch.
 
+## 2026-12-11 — Mobile pass and image fix
+
+- Fixed product images not showing on product pages and cards (fill images had no size).
+- Mobile: home hero no longer overflows the screen; product lists use compact 2-column cards; price tiles in 2 columns; sticky "Request Quote" and Save bar on product pages.
+
 ## 2026-12-10 — Public site now reads from the database
 
 ### Added

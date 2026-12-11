@@ -33,7 +33,7 @@ export default async function PriceRangePage({ params }: Props) {
   const products = (await getPublicProducts()).filter((p) => inRange(p.price_min, r));
 
   return (
-    <section className="py-32 bg-white min-h-screen">
+    <section className="py-24 sm:py-32 bg-white min-h-screen">
       <Container>
         <Breadcrumb items={[{ label: "Products", href: "/products" }, { label: "Shop by price", href: "/products/price" }, { label: r.label }]} />
         <div className="mt-6">

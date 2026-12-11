@@ -36,7 +36,7 @@ export default function ProductListClient({ products, defaultSort = "price_asc" 
       {shown.length === 0 ? (
         <p className="py-20 text-center text-slate-400">No products match.</p>
       ) : (
-        <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-6">
+        <div className="grid grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-6">
           {shown.map((p) => <ProductCard key={p.slug} product={p} />)}
         </div>
       )}

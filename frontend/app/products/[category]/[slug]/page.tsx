@@ -84,7 +84,7 @@ export default async function ProductDetailPage({ params }: Props) {
   ];
 
   return (
-    <section className="py-24 bg-white min-h-screen">
+    <section className="py-24 pb-28 lg:pb-24 bg-white min-h-screen">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <Container>
         <Breadcrumb
@@ -95,7 +95,7 @@ export default async function ProductDetailPage({ params }: Props) {
           ]}
         />
 
-        <div className="grid lg:grid-cols-2 gap-16 mt-8">
+        <div className="grid lg:grid-cols-2 gap-8 lg:gap-16 mt-6 lg:mt-8">
           <ProductGallery images={product.images} name={product.name} />
 
           <div>
@@ -131,7 +131,7 @@ export default async function ProductDetailPage({ params }: Props) {
               </div>
             )}
 
-            <div className="flex flex-wrap gap-4 mt-12">
+            <div className="hidden lg:flex flex-wrap gap-4 mt-12">
               <Link href="/request-quote" className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-xl font-medium transition-all duration-300 text-center">
                 Request Quote
               </Link>
@@ -143,12 +143,17 @@ export default async function ProductDetailPage({ params }: Props) {
           </div>
         </div>
 
+        <div className="fixed inset-x-0 bottom-0 z-40 flex gap-3 border-t border-slate-200 bg-white/95 p-3 backdrop-blur lg:hidden" style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
+          <Link href="/request-quote" className="flex-1 rounded-xl bg-blue-600 px-4 py-3.5 text-center text-sm font-medium text-white">Request Quote</Link>
+          {product.id && <ProductActions productId={product.id} />}
+        </div>
+
         {product.id && <ReviewsSection productId={product.id} avg={product.avg_rating ?? 0} count={product.review_count ?? 0} />}
 
         {related.length > 0 && (
           <section className="mt-24">
             <h2 className="text-3xl font-semibold mb-10">Related Products</h2>
-            <div className="grid md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-6">
               {related.slice(0, 3).map((item) => <ProductCard key={item.slug} product={item} />)}
             </div>
           </section>

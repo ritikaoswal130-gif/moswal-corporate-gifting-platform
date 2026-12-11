@@ -24,13 +24,13 @@ export default async function ShopByPricePage() {
         </p>
         <ProductsTabs active="price" />
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
           {PRICE_RANGES.map((r) => {
             const count = products.filter((p) => inRange(p.price_min, r)).length;
             return (
               <Link key={r.slug} href={`/products/price/${r.slug}`}
-                className="group block rounded-3xl border border-slate-200 p-7 transition-all hover:border-blue-300 hover:shadow-lg">
-                <p className="text-2xl font-semibold text-slate-900 group-hover:text-blue-700">{r.label}</p>
+                className="group block rounded-2xl sm:rounded-3xl border border-slate-200 p-4 sm:p-7 transition-all hover:border-blue-300 hover:shadow-lg">
+                <p className="text-lg sm:text-2xl font-semibold text-slate-900 group-hover:text-blue-700">{r.label}</p>
                 <p className="mt-2 text-sm text-slate-500">{count} product{count !== 1 ? "s" : ""}</p>
                 <span className="mt-6 inline-block text-sm font-medium text-blue-600">View products →</span>
               </Link>

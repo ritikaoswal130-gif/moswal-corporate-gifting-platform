@@ -39,7 +39,7 @@ export default function ImageWithFallback({
   }
 
   return (
-    <div className={`relative overflow-hidden ${className}`}>
+    <div className={`${fill ? "absolute inset-0" : "relative"} overflow-hidden ${className}`}>
       {/* Skeleton loader */}
       {isLoading && (
         <div className="absolute inset-0 bg-slate-100 animate-pulse z-10">
