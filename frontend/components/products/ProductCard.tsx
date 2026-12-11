@@ -19,7 +19,7 @@ export default function ProductCard({ product }: { product: CatalogProduct }) {
           alt={product.name}
           fill
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          className="group-hover:scale-105 transition-transform duration-500"
+          className="transition-transform duration-500"
         />
       </div>
       <div className="p-3 sm:p-6">

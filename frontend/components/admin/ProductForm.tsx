@@ -1,5 +1,6 @@
 "use client";
 
+import { PRICE_RANGES } from "@/lib/price-ranges";
 import { SHOW_PRICES } from "@/lib/features";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -13,21 +14,21 @@ const UNITS = ["Piece", "Set", "Box", "Pack", "Dozen", "Kg", "Meter"];
 interface FormState {
   name: string; category_id: string; short_description: string; description: string;
   price_min: string; price_max: string; price_unit: string; moq: string;
-  material: string; color: string; capacity: string; dimensions: string; group_name: string;
+  material: string; color: string; capacity: string; dimensions: string; group_name: string; price_range: string;
   specifications: SpecRow[]; tags: string; customization_options: string;
   featured: boolean; best_seller: boolean; new_arrival: boolean; eco_friendly: boolean;
 }
 
 const empty: FormState = {
   name: "", category_id: "", short_description: "", description: "", price_min: "", price_max: "", price_unit: "Piece", moq: "50",
-  material: "", color: "", capacity: "", dimensions: "", group_name: "", specifications: [], tags: "", customization_options: "",
+  material: "", color: "", capacity: "", dimensions: "", group_name: "", price_range: "", specifications: [], tags: "", customization_options: "",
   featured: false, best_seller: false, new_arrival: false, eco_friendly: false,
 };
 
 const fromProduct = (p: AdminProduct): FormState => ({
   name: p.name, category_id: p.category.id, short_description: p.short_description ?? "", description: p.description ?? "",
   price_min: p.price_min ?? "", price_max: p.price_max ?? "", price_unit: p.price_unit, moq: String(p.moq),
-  material: p.material ?? "", color: p.color ?? "", capacity: p.capacity ?? "", dimensions: p.dimensions ?? "", group_name: p.group_name ?? "",
+  material: p.material ?? "", color: p.color ?? "", capacity: p.capacity ?? "", dimensions: p.dimensions ?? "", group_name: p.group_name ?? "", price_range: p.price_range ?? "",
   specifications: p.specifications ?? [], tags: (p.tags ?? []).map((t) => t.tag.name).join(", "),
   customization_options: (p.customization_options ?? []).join(", "),
   featured: p.featured, best_seller: p.best_seller, new_arrival: p.new_arrival, eco_friendly: p.eco_friendly,
@@ -69,7 +70,7 @@ export default function ProductForm({ productId }: { productId?: string }) {
       name: f.name.trim(), category_id: f.category_id,
       short_description: f.short_description, description: f.description,
       ...(SHOW_PRICES ? { price_min: pmin, price_max: pmax, price_unit: f.price_unit } : {}), moq: Number(f.moq) || 50,
-      material: f.material, color: f.color, capacity: f.capacity, dimensions: f.dimensions, group_name: f.group_name,
+      material: f.material, color: f.color, capacity: f.capacity, dimensions: f.dimensions, group_name: f.group_name, price_range: f.price_range || null,
       specifications: f.specifications.filter((s) => s.key.trim() && s.value.trim()),
       tags: list(f.tags), customization_options: list(f.customization_options),
       featured: f.featured, best_seller: f.best_seller, new_arrival: f.new_arrival, eco_friendly: f.eco_friendly,
@@ -130,6 +131,7 @@ export default function ProductForm({ productId }: { productId?: string }) {
               {cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </Field>
+          <Field label="Shop by price range" hint="Which price tab this product appears under on the website. No price is shown."><select className={input} value={f.price_range} onChange={(e) => set("price_range", e.target.value)}><option value="">Not tagged</option>{PRICE_RANGES.map((r) => <option key={r.slug} value={r.slug}>{r.label}</option>)}</select></Field>
           <Field label="Group" hint="Optional label to group similar products, e.g. “Pen”"><input className={input} value={f.group_name} onChange={(e) => set("group_name", e.target.value)} /></Field>
           <div className="sm:col-span-2"><Field label="Short description" hint="One or two lines shown in listings"><textarea rows={2} maxLength={500} className={input} value={f.short_description} onChange={(e) => set("short_description", e.target.value)} /></Field></div>
           <div className="sm:col-span-2"><Field label="Full description"><textarea rows={6} className={input} value={f.description} onChange={(e) => set("description", e.target.value)} /></Field></div>

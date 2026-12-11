@@ -3,7 +3,7 @@
 import Container from "../ui/Container";
 import AnimatedSection from "../ui/AnimatedSection";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { motion } from "@/components/ui/static-motion";
 import { getCategories, getCategorySlug } from "@/lib/catalog";
 import { useCatalog } from "@/contexts/CatalogContext";
 import { useRef } from "react";
@@ -314,7 +314,7 @@ export default function FeaturedCategories() {
                         transition-transform
                         duration-700
                         ease-out
-                        group-hover:scale-110
+                       
                       "
                       loading="lazy"
                     />
@@ -338,44 +338,6 @@ export default function FeaturedCategories() {
                 </div>
 
                 {/* Hover arrow */}
-                <div
-                  className="
-                    absolute
-                    right-3
-                    top-3
-                    z-10
-                    flex
-                    h-9
-                    w-9
-                    translate-y-2
-                    scale-90
-                    items-center
-                    justify-center
-                    rounded-full
-                    bg-white
-                    text-slate-900
-                    opacity-0
-                    shadow-md
-                    transition-all
-                    duration-300
-                    group-hover:translate-y-0
-                    group-hover:scale-100
-                    group-hover:opacity-100
-                  "
-                >
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M5 12h14M12 5l7 7-7 7" />
-                  </svg>
-                </div>
               </Link>
             </motion.div>
           ))}

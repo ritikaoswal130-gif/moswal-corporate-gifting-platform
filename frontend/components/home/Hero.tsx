@@ -3,10 +3,9 @@
 import Container from "../ui/Container";
 import AnimatedSection from "../ui/AnimatedSection";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { motion } from "@/components/ui/static-motion";
 import { getCategorySlug } from "@/lib/catalog";
 import { useCatalog } from "@/contexts/CatalogContext";
-import StarBorder from "../ui/StarBorder";
 
 const heroCategories = [
   { name: "Gift Sets", count: 0 },
@@ -96,35 +95,12 @@ export default function Hero() {
             </AnimatedSection>
 
             <AnimatedSection delay={0.3}>
-              <div className="grid grid-cols-2 gap-3 mt-8">
-  <StarBorder color="#2563eb" speed="5s" thickness={1}>
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-blue-600">
-      <circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" />
-    </svg>
-    45+ Years Experience
-  </StarBorder>
-
-  <StarBorder color="#d97706" speed="6s" thickness={1}>
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-amber-600">
-      <rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /><rect x="3" y="14" width="7" height="7" />
-    </svg>
-    100+ Categories
-  </StarBorder>
-
-  <StarBorder color="#059669" speed="5.5s" thickness={1}>
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-emerald-600">
-      <rect x="1" y="3" width="15" height="13" /><polygon points="16 8 20 8 23 11 23 16 16 16 16 8" /><circle cx="5.5" cy="18.5" r="2.5" /><circle cx="18.5" cy="18.5" r="2.5" />
-    </svg>
-    Pan India Delivery
-  </StarBorder>
-
-  <StarBorder color="#dc2626" speed="6.5s" thickness={1}>
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-rose-600">
-      <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
-    </svg>
-    Custom Branding
-  </StarBorder>
-</div>
+              <ul className="mt-8 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-slate-200 pt-6 text-sm text-slate-700">
+                <li>Serving businesses since 1989</li>
+                <li>Pan India delivery</li>
+                <li>Custom branding</li>
+                <li>Bulk orders, quoted to your quantity</li>
+              </ul>
             </AnimatedSection>
           </div>
 
@@ -158,7 +134,7 @@ export default function Hero() {
                         <img
                           src={category.image}
                           alt={category.name}
-                          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out"
+                          className="w-full h-full object-cover transition-transform duration-700 ease-out"
                           loading="lazy"
                         />
                       ) : (
@@ -175,13 +151,6 @@ export default function Hero() {
                       <h3 className="text-sm font-bold text-white leading-tight">
                         {category.name}
                       </h3>
-                    </div>
-
-                    {/* Hover arrow */}
-                    <div className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/10 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-2 group-hover:translate-y-0">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M5 12h14M12 5l7 7-7 7" />
-                      </svg>
                     </div>
                   </Link>
                 </motion.div>
@@ -201,7 +170,7 @@ export default function Hero() {
                   >
                     <Link
                       href={`/products/${category.slug}`}
-                      className="block group relative aspect-[16/10] rounded-2xl overflow-hidden border border-slate-200 shadow-sm active:scale-95 transition-transform duration-200 bg-white"
+                      className="block group relative aspect-[16/10] rounded-2xl overflow-hidden border border-slate-200 shadow-sm transition-transform duration-200 bg-white"
                     >
                       <div className="absolute inset-0">
                         {category.image ? (

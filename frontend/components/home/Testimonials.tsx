@@ -220,7 +220,7 @@ export default function Testimonials() {
                   ${
                     index === activeIndex
                       ? "w-10 bg-gradient-to-r from-blue-600 to-indigo-600 shadow-md shadow-blue-600/30"
-                      : "w-2.5 bg-slate-300/80 hover:bg-slate-400 hover:scale-110"
+                      : "w-2.5 bg-slate-300/80 hover:bg-slate-400"
                   }
                 `}
               />

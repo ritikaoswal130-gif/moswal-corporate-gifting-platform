@@ -55,8 +55,8 @@ export default function ImageWithFallback({
         height={!fill ? height : undefined}
         priority={priority}
         sizes={sizes}
-        className={`object-cover transition-all duration-700 ${
-          isLoading ? "opacity-0 scale-105 blur-sm" : "opacity-100 scale-100 blur-0"
+        className={`object-cover transition-opacity duration-300 ${
+          isLoading ? "opacity-0" : "opacity-100"
         }`}
         onLoad={() => setIsLoading(false)}
         onError={() => {

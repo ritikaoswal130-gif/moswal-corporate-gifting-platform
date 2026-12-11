@@ -1,5 +1,6 @@
 "use client";
 
+import { PRICE_RANGES, getPriceRange } from "@/lib/price-ranges";
 import { SHOW_PRICES } from "@/lib/features";
 import Link from "next/link";
 import { Suspense, useCallback, useEffect, useState } from "react";
@@ -15,6 +16,7 @@ function ProductsInner() {
   const status = sp.get("status") === "inactive" ? "inactive" : "active";
   const missing = sp.get("missing") ?? "";
   const category_id = sp.get("category_id") ?? "";
+  const price_range = sp.get("price_range") ?? "";
   const sort = sp.get("sort") ?? "modified";
   const page = Number(sp.get("page") ?? 1);
 
@@ -23,6 +25,7 @@ function ProductsInner() {
   const [cats, setCats] = useState<Category[]>([]);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [bulkCat, setBulkCat] = useState("");
+  const [bulkRange, setBulkRange] = useState("");
   const [msg, setMsg] = useState<{ kind: "error" | "success"; text: string } | null>(null);
   const [loading, setLoading] = useState(true);
   const q = sp.get("q") ?? "";
@@ -36,11 +39,11 @@ function ProductsInner() {
 
   const load = useCallback(() => {
     setLoading(true);
-    adminApi.products({ status, q, category_id, missing, sort, page, limit: 20 })
+    adminApi.products({ status, q, category_id, price_range, missing, sort, page, limit: 20 })
       .then((d) => { setData(d); setSelected(new Set()); })
       .catch((e) => setMsg({ kind: "error", text: e.message }))
       .finally(() => setLoading(false));
-  }, [status, q, category_id, missing, sort, page]);
+  }, [status, q, category_id, price_range, missing, sort, page]);
 
   useEffect(load, [load]);
   useEffect(() => { adminApi.categories().then(setCats).catch(() => {}); }, []);
@@ -86,6 +89,11 @@ function ProductsInner() {
           <option value="">All categories</option>
           {cats.map((c) => <option key={c.id} value={c.id}>{c.name} ({c._count?.products ?? 0})</option>)}
         </select>
+        <select value={price_range} onChange={(e) => setParam({ price_range: e.target.value })} className={`${input} max-w-[12rem]`} aria-label="Filter by price range">
+          <option value="">All price ranges</option>
+          {PRICE_RANGES.map((r) => <option key={r.slug} value={r.slug}>{r.label}</option>)}
+          <option value="none">Not tagged</option>
+        </select>
         <select value={sort} onChange={(e) => setParam({ sort: e.target.value })} className={`${input} max-w-[12rem]`} aria-label="Sort">
           <option value="modified">Recently modified</option>
           <option value="created">Newest first</option>
@@ -109,6 +117,12 @@ function ProductsInner() {
             {cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
           <button className={btn.secondary} disabled={!bulkCat} onClick={() => bulk({ action: "set_category", category_id: bulkCat }, "Category updated")}>Move</button>
+          <select value={bulkRange} onChange={(e) => setBulkRange(e.target.value)} className={`${input} max-w-[12rem]`} aria-label="Set price range">
+            <option value="">Set price range…</option>
+            {PRICE_RANGES.map((r) => <option key={r.slug} value={r.slug}>{r.label}</option>)}
+            <option value="__clear">Remove price range</option>
+          </select>
+          <button className={btn.secondary} disabled={!bulkRange} onClick={() => bulk({ action: "set_price_range", price_range: bulkRange === "__clear" ? null : bulkRange }, "Price range updated")}>Apply</button>
           {status === "active"
             ? <button className={btn.danger} onClick={() => bulk({ action: "deactivate" }, "Products moved to Inactive")}>Deactivate</button>
             : <button className={btn.secondary} onClick={() => bulk({ action: "activate" }, "Products activated")}>Activate</button>}
@@ -122,6 +136,7 @@ function ProductsInner() {
               <th className="w-10 px-4 py-3"><input type="checkbox" aria-label="Select all" checked={allOn} onChange={() => setSelected(allOn ? new Set() : new Set(items.map((i) => i.id)))} /></th>
               <th className="px-2 py-3">Product</th>
               <th className="px-3 py-3">Category</th>
+              <th className="px-3 py-3">Price range</th>
               {SHOW_PRICES && <th className="px-3 py-3">Price</th>}
               <th className="px-3 py-3">Rating</th>
               <th className="px-3 py-3" />
@@ -146,6 +161,7 @@ function ProductsInner() {
                     </Link>
                   </td>
                   <td className="px-3 py-3 text-slate-600">{p.category.name}</td>
+                  <td className="px-3 py-3 whitespace-nowrap text-slate-600">{getPriceRange(p.price_range ?? "")?.label ?? <span className="text-slate-400">—</span>}</td>
                   {SHOW_PRICES && <td className="px-3 py-3 whitespace-nowrap">
                     {p.price_min ? <>{inr(p.price_min)}{p.price_max && p.price_max !== p.price_min ? ` – ${inr(p.price_max)}` : ""}<span className="text-xs text-slate-400"> /{p.price_unit}</span></> : <Badge tone="amber">No price</Badge>}
                   </td>}

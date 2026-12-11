@@ -2,7 +2,7 @@
 
 import Container from "../ui/Container";
 import AnimatedSection from "../ui/AnimatedSection";
-import { motion } from "framer-motion";
+import { motion } from "@/components/ui/static-motion";
 
 const services = [
   {
@@ -115,26 +115,6 @@ export default function CustomizationServices() {
                       duration-300
                     "
                   >
-                    {service.title === "Screen Printing" && (
-                      <svg xmlns="http://www.w3.org/2000/svg" className="w-8 h-8 text-blue-600 group-hover:text-white transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 10h16M4 14h16M4 18h16" />
-                      </svg>
-                    )}
-                    {service.title === "Embroidery" && (
-                      <svg xmlns="http://www.w3.org/2000/svg" className="w-8 h-8 text-blue-600 group-hover:text-white transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                      </svg>
-                    )}
-                    {service.title === "Laser Engraving" && (
-                      <svg xmlns="http://www.w3.org/2000/svg" className="w-8 h-8 text-blue-600 group-hover:text-white transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                      </svg>
-                    )}
-                    {service.title === "Custom Packaging" && (
-                      <svg xmlns="http://www.w3.org/2000/svg" className="w-8 h-8 text-blue-600 group-hover:text-white transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-                      </svg>
-                    )}
                   </div>
 
                   <h3 className="text-3xl font-semibold text-slate-900 mb-5 group-hover:text-white transition-colors duration-300">

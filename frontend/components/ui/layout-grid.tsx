@@ -99,7 +99,7 @@ export const LayoutGrid = ({ cards }: { cards: LayoutCard[] }) => {
                 loading="lazy"
                 className={cn(
                   "absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out",
-                  isOpen ? "scale-105" : "group-hover:scale-105"
+                  isOpen ? "scale-105" : ""
                 )}
               />
 

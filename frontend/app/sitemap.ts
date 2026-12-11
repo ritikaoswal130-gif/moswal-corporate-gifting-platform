@@ -2,7 +2,6 @@ import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/business";
 import { getPublicProducts } from "@/lib/public-catalog";
 import { getCategories, getCategorySlug } from "@/lib/catalog";
-import { SHOW_PRICES } from "@/lib/features";
 import { PRICE_RANGES } from "@/lib/price-ranges";
 
 export const revalidate = 3600;
@@ -14,7 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     ...pages.map((p) => ({ url: `${SITE_URL}${p}`, lastModified: now, changeFrequency: "monthly" as const, priority: p === "" ? 1 : 0.7 })),
-    ...(SHOW_PRICES ? ["/products/price", ...PRICE_RANGES.map((r) => `/products/price/${r.slug}`)] : []).map((p) => ({
+    ...["/products/price", ...PRICE_RANGES.map((r) => `/products/price/${r.slug}`)].map((p) => ({
       url: `${SITE_URL}${p}`, lastModified: now, changeFrequency: "weekly" as const, priority: 0.6,
     })),
     ...getCategories(products).map((c) => ({

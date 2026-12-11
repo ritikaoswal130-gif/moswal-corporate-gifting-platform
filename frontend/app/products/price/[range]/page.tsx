@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { SHOW_PRICES } from "@/lib/features";
 import Container from "@/components/ui/Container";
 import Breadcrumb from "@/components/ui/Breadcrumb";
 import ProductsTabs from "@/components/products/ProductsTabs";
@@ -18,7 +17,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { range } = await params;
   const r = getPriceRange(range);
-  if (!SHOW_PRICES || !r) return { title: "Not found" };
+  if (!r) return { title: "Not found" };
   return {
     title: `Corporate Gifts ${r.label}`,
     description: `Corporate gifts and promotional products priced ${r.label.replace("Above", "above")} per unit. Bulk orders and custom branding from M Oswal Marketing, Pune.`,
@@ -29,9 +28,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function PriceRangePage({ params }: Props) {
   const { range } = await params;
   const r = getPriceRange(range);
-  if (!SHOW_PRICES || !r) notFound();
+  if (!r) notFound();
 
-  const products = (await getPublicProducts()).filter((p) => inRange(p.price_min, r));
+  const products = (await getPublicProducts()).filter((p) => inRange(p, r));
 
   return (
     <section className="py-24 sm:py-32 bg-white min-h-screen">

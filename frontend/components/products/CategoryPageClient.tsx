@@ -10,11 +10,10 @@ import {
   getCategorySlug,
 } from "@/lib/catalog";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { motion } from "@/components/ui/static-motion";
 import { useCatalog } from "@/contexts/CatalogContext";
 import ProductCard from "@/components/products/ProductCard";
 import SortSelect from "@/components/products/SortSelect";
-import { SHOW_PRICES } from "@/lib/features";
 import { sortProducts, type SortKey } from "@/lib/product-sort";
 
 interface CategoryPageClientProps {
@@ -93,9 +92,9 @@ export default function CategoryPageClient({
                   );
                 })}
               </div>
-              {SHOW_PRICES && <Link href="/products/price" className="mt-6 block rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm font-medium text-blue-700 hover:bg-blue-100">
+              <Link href="/products/price" className="mt-6 block rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm font-medium text-blue-700 hover:bg-blue-100">
                 Shop by price →
-              </Link>}
+              </Link>
             </div>
           </aside>
 

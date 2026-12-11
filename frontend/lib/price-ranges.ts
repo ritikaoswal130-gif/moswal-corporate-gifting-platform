@@ -21,8 +21,8 @@ export const PRICE_RANGES: PriceRange[] = [
 
 export const getPriceRange = (slug: string) => PRICE_RANGES.find((r) => r.slug === slug);
 
-export const inRange = (price: number | null | undefined, r: PriceRange) =>
-  price !== null && price !== undefined && price >= r.min && (r.maxExclusive === null || price < r.maxExclusive);
+/** A product belongs to a range when it has been tagged with that range in /admin. */
+export const inRange = (p: { price_range?: string | null }, r: PriceRange) => p.price_range === r.slug;
 
 export const formatINR = (v: number) => `₹${v.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
 

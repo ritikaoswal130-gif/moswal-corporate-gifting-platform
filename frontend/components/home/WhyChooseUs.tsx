@@ -2,7 +2,7 @@
 
 import Container from "../ui/Container";
 import AnimatedSection from "../ui/AnimatedSection";
-import { motion } from "framer-motion";
+import { motion } from "@/components/ui/static-motion";
 import { useEffect, useRef } from "react";
 import { Renderer, Program, Mesh, Triangle, Color } from "ogl";
 

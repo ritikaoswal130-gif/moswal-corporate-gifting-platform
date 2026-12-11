@@ -7,6 +7,7 @@ export interface AdminProduct {
   id: string; name: string; slug: string; description: string | null; short_description: string | null;
   active: boolean; featured: boolean; best_seller: boolean; new_arrival: boolean; eco_friendly: boolean;
   moq: number; price_min: string | null; price_max: string | null; price_unit: string; avg_rating: number; review_count: number;
+  price_range?: string | null;
   group_name: string | null; material: string | null; color: string | null; capacity: string | null; dimensions: string | null;
   specifications: SpecRow[] | null; customization_options: string[] | null; updated_at: string;
   category: { id: string; name: string; slug: string };

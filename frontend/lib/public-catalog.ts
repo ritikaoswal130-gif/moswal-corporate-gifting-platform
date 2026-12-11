@@ -45,6 +45,7 @@ function toProduct(r: any): CatalogProduct {
     avg_rating: r.avg_rating ?? 0,
     review_count: r.review_count ?? 0,
     group_name: r.group_name ?? null,
+    price_range: r.price_range ?? null,
   };
 }
 

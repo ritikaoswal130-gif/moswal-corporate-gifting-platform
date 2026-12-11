@@ -5,7 +5,7 @@ import AnimatedSection from "@/components/ui/AnimatedSection";
 import { getCategories, getCategorySlug } from "@/lib/catalog";
 import { useCatalog } from "@/contexts/CatalogContext";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { motion } from "@/components/ui/static-motion";
 import ProductsTabs from "@/components/products/ProductsTabs";
 
 export default function ProductsPage() {
@@ -63,7 +63,7 @@ export default function ProductsPage() {
                     <img
                       src={cat.image}
                       alt={cat.name}
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out"
+                      className="w-full h-full object-cover transition-transform duration-700 ease-out"
                       loading="lazy"
                     />
                   ) : (
@@ -80,22 +80,6 @@ export default function ProductsPage() {
                   <h3 className="text-base lg:text-lg font-bold text-white leading-tight">
                     {cat.name}
                   </h3>
-                </div>
-
-                {/* Hover arrow */}
-                <div className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/10 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-2 group-hover:translate-y-0">
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="white"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M5 12h14M12 5l7 7-7 7" />
-                  </svg>
                 </div>
               </Link>
             </motion.div>

@@ -27,6 +27,8 @@ export interface CatalogProduct {
   avg_rating?: number;
   review_count?: number;
   group_name?: string | null;
+  /** "Shop by price" tag slug, e.g. "201-500" (set in /admin; no actual price is stored) */
+  price_range?: string | null;
 }
 
 export interface ProductDetail extends CatalogProduct {

@@ -20,7 +20,7 @@ function Row({ title, empty, items }: { title: string; empty: string; items: Ite
             <li key={p.id}>
               <Link href={`/products/${p.category.slug}/${p.slug}`} className="block group">
                 <div className="aspect-square overflow-hidden rounded-xl bg-slate-100">
-                  {p.images[0] && <img src={p.images[0].url.replace("/upload/", "/upload/f_auto,q_auto,w_300/")} alt={p.name} loading="lazy" className="h-full w-full object-cover transition-transform group-hover:scale-105" />}
+                  {p.images[0] && <img src={p.images[0].url.replace("/upload/", "/upload/f_auto,q_auto,w_300/")} alt={p.name} loading="lazy" className="h-full w-full object-cover transition-transform" />}
                 </div>
                 <p className="mt-2 line-clamp-2 text-sm font-medium text-slate-900 group-hover:text-blue-600">{p.name}</p>
                 {SHOW_PRICES && <p className="text-xs text-slate-500">{p.price_min ? `From ${formatINR(Number(p.price_min))}` : "Price on request"}</p>}

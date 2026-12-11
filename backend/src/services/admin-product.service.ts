@@ -8,7 +8,7 @@ type Json = Prisma.InputJsonValue;
 const listSelect = {
   id: true, name: true, slug: true, short_description: true, active: true, featured: true,
   moq: true, price_min: true, price_max: true, price_unit: true, avg_rating: true, review_count: true,
-  group_name: true, created_at: true, updated_at: true,
+  group_name: true, price_range: true, created_at: true, updated_at: true,
   category: { select: { id: true, name: true, slug: true } },
   images: { orderBy: [{ is_primary: "desc" }, { display_order: "asc" }], take: 4, select: { id: true, url: true, is_primary: true } },
   _count: { select: { images: true } },
@@ -38,7 +38,7 @@ const audit = (adminId: string, action: string, entity: string, entityId: string
 
 export async function listProducts(q: {
   status: "active" | "inactive" | "all"; q?: string; category_id?: string;
-  missing?: "price" | "image" | "description"; sort: string; page: number; limit: number;
+  missing?: "price" | "image" | "description"; price_range?: string; sort: string; page: number; limit: number;
 }) {
   const where: Prisma.ProductWhereInput = {};
   if (q.status !== "all") where.active = q.status === "active";
@@ -50,6 +50,7 @@ export async function listProducts(q: {
       { group_name: { contains: q.q, mode: "insensitive" } },
     ];
   }
+  if (q.price_range) where.price_range = q.price_range === "none" ? null : q.price_range;
   if (q.missing === "price") where.price_min = null;
   if (q.missing === "image") where.images = { none: {} };
   if (q.missing === "description") where.OR = [...(where.OR ?? []), { description: null }];
@@ -145,7 +146,7 @@ export async function deleteProductPermanently(id: string, adminId: string): Pro
 }
 
 export async function bulkUpdate(
-  input: { action: "activate" | "deactivate" | "set_category"; ids: string[]; category_id?: string },
+  input: { action: "activate" | "deactivate" | "set_category" | "set_price_range"; ids: string[]; category_id?: string; price_range?: string | null },
   adminId: string
 ) {
   let data: Prisma.ProductUpdateManyMutationInput & { category_id?: string };
@@ -153,6 +154,8 @@ export async function bulkUpdate(
     const cat = await prisma.category.findUnique({ where: { id: input.category_id! }, select: { id: true } });
     if (!cat) return null;
     data = { category_id: input.category_id };
+  } else if (input.action === "set_price_range") {
+    data = { price_range: input.price_range ?? null };
   } else {
     data = { active: input.action === "activate" };
   }

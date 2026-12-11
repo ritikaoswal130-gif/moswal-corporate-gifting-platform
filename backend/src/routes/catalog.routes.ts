@@ -16,7 +16,7 @@ router.get("/", async (_req, res) => {
         id: true, name: true, slug: true, short_description: true, moq: true,
         price_min: true, price_max: true, price_unit: true, avg_rating: true, review_count: true,
         featured: true, best_seller: true, new_arrival: true, eco_friendly: true,
-        material: true, color: true, capacity: true, dimensions: true, customization_options: true, group_name: true,
+        material: true, color: true, capacity: true, dimensions: true, customization_options: true, group_name: true, price_range: true,
         category: { select: { name: true, slug: true } },
         brand: { select: { name: true } },
         images: { where: { is_primary: true }, take: 1, select: { url: true } },

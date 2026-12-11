@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PRICE_RANGE_SLUGS } from "../utils/price-ranges.js";
 
 const money = z.number().min(0).max(10_000_000);
 const optText = (max: number) => z.string().trim().max(max).nullish().transform((v) => (v ? v : null));
@@ -19,6 +20,7 @@ const productFields = {
     .max(50)
     .optional(),
   group_name: optText(80),
+  price_range: z.enum(PRICE_RANGE_SLUGS).nullish(),
   material: optText(100),
   color: optText(100),
   capacity: optText(100),
@@ -49,6 +51,7 @@ export const adminProductListSchema = z.object({
   q: z.string().trim().max(100).optional(),
   category_id: z.string().uuid().optional(),
   missing: z.enum(["price", "image", "description"]).optional(),
+  price_range: z.union([z.enum(PRICE_RANGE_SLUGS), z.literal("none")]).optional(),
   sort: z.enum(["modified", "created", "name", "price_asc", "price_desc"]).default("modified"),
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(20),
@@ -57,6 +60,7 @@ export const adminProductListSchema = z.object({
 export const bulkProductSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("activate"), ids: z.array(z.string().uuid()).min(1).max(200) }),
   z.object({ action: z.literal("deactivate"), ids: z.array(z.string().uuid()).min(1).max(200) }),
+  z.object({ action: z.literal("set_price_range"), ids: z.array(z.string().uuid()).min(1).max(200), price_range: z.enum(PRICE_RANGE_SLUGS).nullable() }),
   z.object({ action: z.literal("set_category"), ids: z.array(z.string().uuid()).min(1).max(200), category_id: z.string().uuid() }),
 ]);
 

@@ -1,42 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import Lenis from "@studio-freight/lenis";
-
-export default function SmoothScroll({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const lenisRef = useRef<Lenis | null>(null);
-
-  useEffect(() => {
-    const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      orientation: "vertical",
-      gestureOrientation: "vertical",
-      smoothWheel: true,
-      touchMultiplier: 2,
-      infinite: false,
-    });
-
-    lenisRef.current = lenis;
-
-    function raf(time: number) {
-      lenis.raf(time);
-      requestAnimationFrame(raf);
-    }
-
-    requestAnimationFrame(raf);
-
-    // Connect Lenis to GSAP ScrollTrigger if you use it later
-    // lenis.on("scroll", ScrollTrigger.update);
-
-    return () => {
-      lenis.destroy();
-    };
-  }, []);
-
+/** Smooth-scroll hijacking is off: the browser's normal scrolling feels more professional and is better on phones. */
+export default function SmoothScroll({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
