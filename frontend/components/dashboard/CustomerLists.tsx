@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
+import { SHOW_PRICES } from "@/lib/features";
 import { formatINR } from "@/lib/price-ranges";
 
 interface Item { product: { id: string; name: string; slug: string; price_min: string | null; category: { name: string; slug: string }; images: { url: string }[] } }
@@ -22,7 +23,7 @@ function Row({ title, empty, items }: { title: string; empty: string; items: Ite
                   {p.images[0] && <img src={p.images[0].url.replace("/upload/", "/upload/f_auto,q_auto,w_300/")} alt={p.name} loading="lazy" className="h-full w-full object-cover transition-transform group-hover:scale-105" />}
                 </div>
                 <p className="mt-2 line-clamp-2 text-sm font-medium text-slate-900 group-hover:text-blue-600">{p.name}</p>
-                <p className="text-xs text-slate-500">{p.price_min ? `From ${formatINR(Number(p.price_min))}` : "Price on request"}</p>
+                {SHOW_PRICES && <p className="text-xs text-slate-500">{p.price_min ? `From ${formatINR(Number(p.price_min))}` : "Price on request"}</p>}
               </Link>
             </li>
           ))}

@@ -1,5 +1,6 @@
 "use client";
 
+import { SHOW_PRICES } from "@/lib/features";
 import Link from "next/link";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -89,11 +90,10 @@ function ProductsInner() {
           <option value="modified">Recently modified</option>
           <option value="created">Newest first</option>
           <option value="name">Name A–Z</option>
-          <option value="price_asc">Price: low to high</option>
-          <option value="price_desc">Price: high to low</option>
+          {SHOW_PRICES && <><option value="price_asc">Price: low to high</option><option value="price_desc">Price: high to low</option></>}
         </select>
         <div className="flex gap-2">
-          {chip("No price", "price", data?.counts.no_price)}
+          {SHOW_PRICES && chip("No price", "price", data?.counts.no_price)}
           {chip("No image", "image", data?.counts.no_image)}
           {chip("No description", "description")}
         </div>
@@ -122,7 +122,7 @@ function ProductsInner() {
               <th className="w-10 px-4 py-3"><input type="checkbox" aria-label="Select all" checked={allOn} onChange={() => setSelected(allOn ? new Set() : new Set(items.map((i) => i.id)))} /></th>
               <th className="px-2 py-3">Product</th>
               <th className="px-3 py-3">Category</th>
-              <th className="px-3 py-3">Price</th>
+              {SHOW_PRICES && <th className="px-3 py-3">Price</th>}
               <th className="px-3 py-3">Rating</th>
               <th className="px-3 py-3" />
             </tr>
@@ -146,9 +146,9 @@ function ProductsInner() {
                     </Link>
                   </td>
                   <td className="px-3 py-3 text-slate-600">{p.category.name}</td>
-                  <td className="px-3 py-3 whitespace-nowrap">
+                  {SHOW_PRICES && <td className="px-3 py-3 whitespace-nowrap">
                     {p.price_min ? <>{inr(p.price_min)}{p.price_max && p.price_max !== p.price_min ? ` – ${inr(p.price_max)}` : ""}<span className="text-xs text-slate-400"> /{p.price_unit}</span></> : <Badge tone="amber">No price</Badge>}
-                  </td>
+                  </td>}
                   <td className="px-3 py-3 text-slate-600">{p.review_count ? `★ ${p.avg_rating} (${p.review_count})` : "—"}</td>
                   <td className="px-3 py-3 text-right"><Link href={`/admin/products/${p.id}`} className="text-blue-600 hover:underline">Edit</Link></td>
                 </tr>

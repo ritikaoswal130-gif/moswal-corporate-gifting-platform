@@ -2,11 +2,12 @@ import Link from "next/link";
 import ImageWithFallback from "@/components/ui/ImageWithFallback";
 import StarRating from "@/components/products/StarRating";
 import { getCategorySlug } from "@/lib/catalog";
+import { SHOW_PRICES } from "@/lib/features";
 import { priceText } from "@/lib/price-ranges";
 import type { CatalogProduct } from "@/types/product";
 
 export default function ProductCard({ product }: { product: CatalogProduct }) {
-  const price = priceText(product);
+  const price = SHOW_PRICES ? priceText(product) : null;
   return (
     <Link
       href={`/products/${getCategorySlug(product.category)}/${product.slug}`}
@@ -24,9 +25,11 @@ export default function ProductCard({ product }: { product: CatalogProduct }) {
       <div className="p-3 sm:p-6">
         <p className="text-xs sm:text-sm text-blue-600 mb-1 sm:mb-2 truncate">{product.brand || product.category}</p>
         <h3 className="text-sm sm:text-lg font-semibold text-slate-900 line-clamp-2">{product.name}</h3>
-        <p className={`mt-2 sm:mt-3 text-sm sm:text-base font-semibold ${price ? "text-slate-900" : "text-slate-400"}`}>
-          {price ?? "Price on request"}
-        </p>
+        {SHOW_PRICES && (
+          <p className={`mt-2 sm:mt-3 text-sm sm:text-base font-semibold ${price ? "text-slate-900" : "text-slate-400"}`}>
+            {price ?? "Price on request"}
+          </p>
+        )}
         <div className="mt-1 min-h-[1.25rem]">
           <StarRating value={product.avg_rating ?? 0} count={product.review_count} />
         </div>

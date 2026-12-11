@@ -12,6 +12,7 @@ import contactRoutes from "./routes/contact.routes.js";
 import adminRoutes from "./routes/admin.routes.js";
 import categoryRoutes from "./routes/category.routes.js";
 import catalogRoutes from "./routes/catalog.routes.js";
+import { hidePrices } from "./middlewares/hide-prices.middleware.js";
 
 import { env } from "./config/env.js";
 
@@ -50,11 +51,11 @@ app.use("/api/v1/auth/login", authLimiter);
 app.use("/api/v1/auth/register", authLimiter);
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/rfq", rfqRoutes);
-app.use("/api/v1/products", productRoutes);
+app.use("/api/v1/products", hidePrices, productRoutes);
 app.use("/api/v1/reviews", reviewRoutes);
-app.use("/api/v1/me", meRoutes);
+app.use("/api/v1/me", hidePrices, meRoutes);
 app.use("/api/v1/categories", categoryRoutes);
-app.use("/api/v1/catalog", catalogRoutes);
+app.use("/api/v1/catalog", hidePrices, catalogRoutes);
 app.use("/api/v1/admin", adminRoutes);
 app.use("/api/v1/contact", authLimiter, contactRoutes);
 

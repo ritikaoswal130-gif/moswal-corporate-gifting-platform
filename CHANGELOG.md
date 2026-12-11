@@ -2,6 +2,13 @@
 
 Tracks every change made while preparing the M Oswal platform for launch.
 
+## 2026-12-11 — Prices hidden (client request)
+
+- The client quotes prices on request, so prices are hidden everywhere. Nothing was deleted; stored prices stay in the database.
+- Backend: `hidePrices` middleware strips `price_*` from public `/products`, `/catalog` and `/me` responses unless `SHOW_PRICES=true`.
+- Frontend: flag in `frontend/lib/features.ts` (`NEXT_PUBLIC_SHOW_PRICES`). Off hides card and product prices, Shop by price tab and pages (404), price sorting, price in structured data and sitemap, and the price fields and filters in /admin (admin saves no longer touch stored prices).
+- To bring prices back: set `SHOW_PRICES=true` on Render and `NEXT_PUBLIC_SHOW_PRICES=true` on Vercel, then redeploy.
+
 ## 2026-12-11 — Mobile pass and image fix
 
 - Fixed product images not showing on product pages and cards (fill images had no size).

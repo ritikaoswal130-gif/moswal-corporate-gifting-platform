@@ -10,6 +10,7 @@ import ReviewsSection from "@/components/products/ReviewsSection";
 import StarRating from "@/components/products/StarRating";
 import { getCategorySlug } from "@/lib/catalog";
 import { getProductDetail } from "@/lib/public-catalog";
+import { SHOW_PRICES } from "@/lib/features";
 import { priceText } from "@/lib/price-ranges";
 import { SITE_URL, business } from "@/lib/business";
 
@@ -24,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const data = await getProductDetail(slug);
   if (!data || getCategorySlug(data.product.category) !== category) return { title: "Product not found" };
   const p = data.product;
-  const price = priceText(p);
+  const price = SHOW_PRICES ? priceText(p) : null;
   const description = clip(
     `${p.short_description || p.description || `${p.name} for corporate gifting.`}${price ? ` ${price}.` : ""} Bulk orders and custom branding from M Oswal Marketing, Pune.`,
     158
@@ -43,7 +44,7 @@ export default async function ProductDetailPage({ params }: Props) {
   if (!data || getCategorySlug(data.product.category) !== category) notFound();
 
   const { product, related } = data;
-  const price = priceText(product);
+  const price = SHOW_PRICES ? priceText(product) : null;
   const options = product.customization_options.split(/,|\/|\|/).map((o) => o.trim()).filter(Boolean);
   const url = `${SITE_URL}/products/${category}/${slug}`;
 
@@ -58,7 +59,7 @@ export default async function ProductDetailPage({ params }: Props) {
     brand: product.brand ? { "@type": "Brand", name: product.brand } : { "@type": "Organization", name: business.name },
     url,
   };
-  if (product.price_min != null) {
+  if (SHOW_PRICES && product.price_min != null) {
     jsonLd.offers = {
       "@type": "AggregateOffer",
       priceCurrency: "INR",
@@ -104,8 +105,14 @@ export default async function ProductDetailPage({ params }: Props) {
 
             <div className="mt-4"><StarRating value={product.avg_rating ?? 0} count={product.review_count} size={18} /></div>
 
-            <p className={`mt-6 text-3xl font-semibold ${price ? "text-slate-900" : "text-slate-400 text-xl"}`}>{price ?? "Price on request"}</p>
-            <p className="mt-1 text-sm text-slate-400">Indicative price. The final quotation depends on quantity and branding.</p>
+            {SHOW_PRICES ? (
+              <>
+                <p className={`mt-6 text-3xl font-semibold ${price ? "text-slate-900" : "text-slate-400 text-xl"}`}>{price ?? "Price on request"}</p>
+                <p className="mt-1 text-sm text-slate-400">Indicative price. The final quotation depends on quantity and branding.</p>
+              </>
+            ) : (
+              <p className="mt-6 inline-block rounded-full bg-blue-50 px-4 py-2 text-sm font-medium text-blue-700">Get a quotation for your quantity</p>
+            )}
 
             {(product.description || product.short_description) && (
               <p className="mt-8 text-slate-600 leading-relaxed text-lg whitespace-pre-line">{product.description || product.short_description}</p>

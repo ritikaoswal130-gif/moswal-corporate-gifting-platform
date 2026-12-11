@@ -1,5 +1,6 @@
 "use client";
 
+import { SHOW_PRICES } from "@/lib/features";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -61,13 +62,13 @@ export default function ProductForm({ productId }: { productId?: string }) {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setMsg(null);
-    const pmin = num(f.price_min), pmax = num(f.price_max);
+    const pmin = SHOW_PRICES ? num(f.price_min) : null, pmax = SHOW_PRICES ? num(f.price_max) : null;
     if ((pmin !== null && (isNaN(pmin) || pmin < 0)) || (pmax !== null && (isNaN(pmax) || pmax < 0))) return setMsg({ kind: "error", text: "Prices must be valid numbers." });
     if (pmin !== null && pmax !== null && pmax < pmin) return setMsg({ kind: "error", text: "Maximum price cannot be lower than minimum price." });
     const body = {
       name: f.name.trim(), category_id: f.category_id,
       short_description: f.short_description, description: f.description,
-      price_min: pmin, price_max: pmax, price_unit: f.price_unit, moq: Number(f.moq) || 50,
+      ...(SHOW_PRICES ? { price_min: pmin, price_max: pmax, price_unit: f.price_unit } : {}), moq: Number(f.moq) || 50,
       material: f.material, color: f.color, capacity: f.capacity, dimensions: f.dimensions, group_name: f.group_name,
       specifications: f.specifications.filter((s) => s.key.trim() && s.value.trim()),
       tags: list(f.tags), customization_options: list(f.customization_options),
@@ -136,8 +137,9 @@ export default function ProductForm({ productId }: { productId?: string }) {
       </section>
 
       <section className={card}>
-        <h2 className={h2}>Price &amp; order quantity</h2>
+        <h2 className={h2}>{SHOW_PRICES ? "Price & order quantity" : "Order quantity"}</h2>
         <div className="grid gap-4 sm:grid-cols-4">
+          {SHOW_PRICES && <>
           <Field label="Price from (₹)"><input type="number" min={0} step="0.01" className={input} value={f.price_min} onChange={(e) => set("price_min", e.target.value)} /></Field>
           <Field label="Price up to (₹)" hint="Leave empty for a single price"><input type="number" min={0} step="0.01" className={input} value={f.price_max} onChange={(e) => set("price_max", e.target.value)} /></Field>
           <Field label="Per">
@@ -145,9 +147,10 @@ export default function ProductForm({ productId }: { productId?: string }) {
               {[...new Set([...UNITS, f.price_unit])].map((u) => <option key={u}>{u}</option>)}
             </select>
           </Field>
+          </>}
           <Field label="Minimum order qty"><input type="number" min={1} className={input} value={f.moq} onChange={(e) => set("moq", e.target.value)} /></Field>
         </div>
-        <p className="mt-3 text-xs text-slate-400">Shown to customers as “From ₹…”. The final price is confirmed by quotation.</p>
+        {SHOW_PRICES && <p className="mt-3 text-xs text-slate-400">Shown to customers as “From ₹…”. The final price is confirmed by quotation.</p>}
       </section>
 
       <section className={card}>

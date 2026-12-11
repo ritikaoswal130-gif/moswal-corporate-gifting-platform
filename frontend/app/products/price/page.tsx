@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
+import { SHOW_PRICES } from "@/lib/features";
 import Container from "@/components/ui/Container";
 import ProductsTabs from "@/components/products/ProductsTabs";
 import { getPublicProducts } from "@/lib/public-catalog";
@@ -12,6 +14,7 @@ export const metadata: Metadata = {
 };
 
 export default async function ShopByPricePage() {
+  if (!SHOW_PRICES) notFound();
   const products = await getPublicProducts();
   const unpriced = products.filter((p) => p.price_min == null).length;
 

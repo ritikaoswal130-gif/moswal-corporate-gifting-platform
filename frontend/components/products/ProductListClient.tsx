@@ -7,7 +7,7 @@ import { sortProducts, type SortKey } from "@/lib/product-sort";
 import type { CatalogProduct } from "@/types/product";
 
 /** Product grid with sorting and an optional "4★ & up" filter. */
-export default function ProductListClient({ products, defaultSort = "price_asc" }: { products: CatalogProduct[]; defaultSort?: SortKey }) {
+export default function ProductListClient({ products, defaultSort = "relevance" }: { products: CatalogProduct[]; defaultSort?: SortKey }) {
   const [sort, setSort] = useState<SortKey>(defaultSort);
   const [minRating, setMinRating] = useState(0);
 

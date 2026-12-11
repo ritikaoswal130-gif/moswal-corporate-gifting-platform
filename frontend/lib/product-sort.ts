@@ -2,7 +2,9 @@ import type { CatalogProduct } from "@/types/product";
 
 export type SortKey = "relevance" | "price_asc" | "price_desc" | "rating" | "name";
 
-export const SORT_OPTIONS: { value: SortKey; label: string }[] = [
+import { SHOW_PRICES } from "@/lib/features";
+
+const ALL_SORT_OPTIONS: { value: SortKey; label: string }[] = [
   { value: "relevance", label: "Featured" },
   { value: "price_asc", label: "Price: low to high" },
   { value: "price_desc", label: "Price: high to low" },
@@ -11,6 +13,8 @@ export const SORT_OPTIONS: { value: SortKey; label: string }[] = [
 ];
 
 /** Returns a sorted copy. Products without a price always go last when sorting by price. */
+export const SORT_OPTIONS = ALL_SORT_OPTIONS.filter((o) => SHOW_PRICES || !o.value.startsWith("price"));
+
 export function sortProducts(list: CatalogProduct[], sort: SortKey): CatalogProduct[] {
   const out = [...list];
   const price = (p: CatalogProduct) => p.price_min ?? null;

@@ -1,5 +1,6 @@
 "use client";
 
+import { SHOW_PRICES } from "@/lib/features";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { adminApi } from "@/lib/admin-api";
@@ -22,7 +23,7 @@ export default function AdminDashboard() {
     { label: "New quote requests", value: s.new_quotes, href: "/admin/quotes", accent: s.new_quotes > 0 },
     { label: "Reviews to approve", value: s.pending_reviews, href: "/admin/reviews", accent: s.pending_reviews > 0 },
     { label: "Active products", value: s.products.active, href: "/admin/products" },
-    { label: "Products without price", value: s.products.no_price, href: "/admin/products?missing=price" },
+    ...(SHOW_PRICES ? [{ label: "Products without price", value: s.products.no_price, href: "/admin/products?missing=price" }] : []),
     { label: "Products without image", value: s.products.no_image, href: "/admin/products?missing=image" },
     { label: "Inactive products", value: s.products.inactive, href: "/admin/products?status=inactive" },
     { label: "Categories", value: s.categories, href: "/admin/categories" },
