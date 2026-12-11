@@ -4,6 +4,15 @@ import Container from "../ui/Container";
 import AnimatedSection from "../ui/AnimatedSection";
 import { motion } from "@/components/ui/static-motion";
 
+import { Printer, Shirt, PenLine, Package, type LucideIcon } from "lucide-react";
+
+const SERVICE_ICONS: Record<string, LucideIcon> = {
+  "Screen Printing": Printer,
+  Embroidery: Shirt,
+  "Laser Engraving": PenLine,
+  "Custom Packaging": Package,
+};
+
 const services = [
   {
     title: "Screen Printing",
@@ -115,6 +124,7 @@ export default function CustomizationServices() {
                       duration-300
                     "
                   >
+                    {(() => { const Icon = SERVICE_ICONS[service.title] ?? Package; return <Icon className="h-8 w-8 text-blue-700 group-hover:text-white transition-colors duration-300" strokeWidth={1.5} aria-hidden="true" />; })()}
                   </div>
 
                   <h3 className="text-3xl font-semibold text-slate-900 mb-5 group-hover:text-white transition-colors duration-300">

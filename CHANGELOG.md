@@ -6,6 +6,7 @@ Tracks every change made while preparing the M Oswal platform for launch.
 
 - **Shop by price returns, without prices:** products are tagged with a range in /admin (product form, filter, and bulk "Set price range"). New column `Product.price_range` (migration `3_price_range_tag`). Prices stay hidden.
 - Removed entrance, hover and zoom animations (`components/ui/static-motion.tsx` swaps in for framer-motion on cards and home sections), the intro splash screen and smooth-scroll hijack.
+- Icons: added `lucide-react` (consistent line icons). Hero highlights are now four bordered tiles with icons; service cards (Screen Printing, Embroidery, Laser Engraving, Custom Packaging) have icons again.
 - Removed the decorative icons and animated badge borders (hero, service cards, category-card arrows). Hero badges are now a plain list; "45+ years" corrected to "since 1989".
 
 ## 2026-12-11 — Prices hidden (client request)

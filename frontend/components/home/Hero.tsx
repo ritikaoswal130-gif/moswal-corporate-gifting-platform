@@ -1,6 +1,7 @@
 "use client";
 
 import Container from "../ui/Container";
+import { Award, Truck, Brush, ClipboardList } from "lucide-react";
 import AnimatedSection from "../ui/AnimatedSection";
 import Link from "next/link";
 import { motion } from "@/components/ui/static-motion";
@@ -95,11 +96,20 @@ export default function Hero() {
             </AnimatedSection>
 
             <AnimatedSection delay={0.3}>
-              <ul className="mt-8 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-slate-200 pt-6 text-sm text-slate-700">
-                <li>Serving businesses since 1989</li>
-                <li>Pan India delivery</li>
-                <li>Custom branding</li>
-                <li>Bulk orders, quoted to your quantity</li>
+              <ul className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {[
+                  { Icon: Award, text: "Serving businesses since 1989" },
+                  { Icon: Truck, text: "Pan India delivery" },
+                  { Icon: Brush, text: "Custom branding" },
+                  { Icon: ClipboardList, text: "Bulk orders, quoted to your quantity" },
+                ].map(({ Icon, text }) => (
+                  <li key={text} className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
+                      <Icon className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+                    </span>
+                    {text}
+                  </li>
+                ))}
               </ul>
             </AnimatedSection>
           </div>
